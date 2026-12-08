@@ -125,7 +125,7 @@
       <button
         id="music-toggle-btn"
         onclick="toggleMagicMusic()"
-        title="开启/关闭海德薇八音盒配乐"
+        title="开启/关闭冬日魔法八音盒配乐"
         class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-medium shadow-lg transition active:scale-95"
       >
         <span id="music-icon">🔇</span>
@@ -223,8 +223,8 @@
         霍格沃茨学院分院测试
       </h1>
       <p class="text-xs sm:text-sm text-stone-600 leading-relaxed mb-5">
-        13 道日常奇想与聚会脑洞题，潜入你的真实直觉。<br/>
-        伴随《海德薇变奏曲》八音盒旋律，揭晓你的专属学院！
+        24 道日常奇想与聚会脑洞题，潜入你的真实直觉。<br/>
+        伴随原创冬日魔法八音盒旋律，揭晓你的专属学院！
       </p>
 
       <!-- 玩家昵称与专属小头像设置 -->
@@ -277,7 +277,7 @@
           ← 上一题
         </button>
         <span id="progress-text" class="font-cinzel text-xs font-bold text-amber-900 tracking-wider">
-          Q1 / 13
+          Q1 / 24
         </span>
       </div>
 
@@ -347,7 +347,7 @@
           </div>
           <div class="text-right">
             <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-black/10">
-              契合度 <span id="res-affinity">92</span>%
+              匹配指数 <span id="res-affinity">92</span>
             </span>
           </div>
         </div>
@@ -368,60 +368,7 @@
           </p>
         </div>
 
-        <!-- 四维平均分雷达图 + 数据面板 -->
-        <div class="my-4 rounded-2xl bg-white/80 backdrop-blur-sm p-3.5 text-stone-900 border border-black/10">
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-xs font-bold text-stone-700">四维灵魂底色均分</span>
-            <span class="text-[10px] text-stone-500">有效均分区间 [-1.0, +2.0]</span>
-          </div>
-
-          <div class="grid grid-cols-12 items-center gap-2">
-            <!-- SVG 四维雷达图 -->
-            <div class="col-span-6 flex justify-center">
-              <svg id="radar-svg" class="w-36 h-36" viewBox="0 0 160 160"></svg>
-            </div>
-            <!-- 四个维度具体平均分 -->
-            <div class="col-span-6 space-y-2 text-xs">
-              <div>
-                <div class="flex justify-between font-semibold">
-                  <span>冲劲破局</span>
-                  <span id="score-drive" class="font-mono">+0.00</span>
-                </div>
-                <div class="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden mt-0.5">
-                  <div id="bar-drive" class="h-full bg-red-600 rounded-full" style="width: 50%"></div>
-                </div>
-              </div>
-              <div>
-                <div class="flex justify-between font-semibold">
-                  <span>算计谋略</span>
-                  <span id="score-cunning" class="font-mono">+0.00</span>
-                </div>
-                <div class="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden mt-0.5">
-                  <div id="bar-cunning" class="h-full bg-emerald-600 rounded-full" style="width: 50%"></div>
-                </div>
-              </div>
-              <div>
-                <div class="flex justify-between font-semibold">
-                  <span>深思解构</span>
-                  <span id="score-insight" class="font-mono">+0.00</span>
-                </div>
-                <div class="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden mt-0.5">
-                  <div id="bar-insight" class="h-full bg-blue-600 rounded-full" style="width: 50%"></div>
-                </div>
-              </div>
-              <div>
-                <div class="flex justify-between font-semibold">
-                  <span>守护归属</span>
-                  <span id="score-loyalty" class="font-mono">+0.00</span>
-                </div>
-                <div class="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden mt-0.5">
-                  <div id="bar-loyalty" class="h-full bg-amber-500 rounded-full" style="width: 50%"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
+        <div class="my-4 rounded-2xl bg-white/80 p-4 text-stone-900"><p class="font-bold text-sm mb-2">八维人格画像</p><p class="text-xs mb-2">50 为随机答题基准，非人群百分位</p><div id="dimension-panel" class="space-y-1 text-xs"></div></div>
         <!-- 幽默结果判词 -->
         <div class="rounded-2xl bg-black/5 p-3.5 text-xs sm:text-sm leading-relaxed">
           <p id="res-desc"></p>
@@ -544,228 +491,8 @@
     let selectedBadge = '🦫';
 
     // 13 道正式题目、专属可爱配图 SVG 及 4 维度隐藏权重 [Drive, Cunning, Insight, Loyalty]
-    const QUESTIONS = [
-      {
-        q: "Q1. 魔法部出台了一项极其离谱的新规定：「从明天起，所有人说话只能用提问句，否则魔杖就会喷出彩带。」你的第一反应是？",
-        illus: `<svg class="w-48 h-20" viewBox="0 0 180 76" fill="none">
-          <path d="M26 56L72 28" stroke="#78350F" stroke-width="5" stroke-linecap="round"/>
-          <path d="M72 28L82 22" stroke="#FDE047" stroke-width="5" stroke-linecap="round"/>
-          <path d="M88 22C98 12 112 16 118 26" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 3"/>
-          <path d="M90 30C104 28 116 36 122 46" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 3"/>
-          <circle cx="128" cy="20" r="3.5" fill="#F59E0B"/>
-          <circle cx="136" cy="36" r="3" fill="#EC4899"/>
-          <text x="138" y="28" font-size="16" font-weight="bold" fill="#B45309">?</text>
-          <text x="150" y="48" font-size="13" font-weight="bold" fill="#DC2626">?</text>
-        </svg>`,
-        options: [
-          { label: "A", text: "太刺激了！立刻冲出去找人对话，谁先喷彩带谁请客", weights: [2, 0, -1, 1] },
-          { label: "B", text: "迅速在脑子里准备几套万能反问句模板，确保自己在社交场合立于不败之地", weights: [0, 2, 1, 0] },
-          { label: "C", text: "开始卡 Bug：“如果我用哑语、写字或者唱歌算不算说话？”", weights: [-1, 1, 2, 0] },
-          { label: "D", text: "赶紧拉上好朋友一起练习，免得等下大家在外面同时喷彩带太尴尬", weights: [-1, -1, 0, 2] }
-        ]
-      },
-      {
-        q: "Q2. 难得周末没有安排，你正在家里惬意躺着，朋友突然发消息问「现在出门吗？半小时后楼下见」，你会？",
-        illus: `<svg class="w-48 h-20" viewBox="0 0 180 76" fill="none">
-          <rect x="24" y="34" width="66" height="26" rx="8" fill="#FDE68A" stroke="#92400E" stroke-width="2"/>
-          <circle cx="42" cy="30" r="9" fill="#FFFBEB" stroke="#92400E" stroke-width="2"/>
-          <path d="M39 29C40 31 43 31 44 29" stroke="#78350F" stroke-width="1.5" stroke-linecap="round"/>
-          <rect x="114" y="14" width="42" height="50" rx="8" fill="#FFFFFF" stroke="#065F46" stroke-width="2"/>
-          <rect x="120" y="22" width="30" height="14" rx="4" fill="#D1FAE5"/>
-          <text x="125" y="32" font-size="9" font-weight="bold" fill="#065F46">出门吗!</text>
-          <circle cx="102" cy="24" r="3" fill="#EF4444"/>
-        </svg>`,
-        options: [
-          { label: "A", text: "“走！”一秒从床上弹起来换衣服，根本不问去哪，先出门再说", weights: [2, -1, -1, 1] },
-          { label: "B", text: "先问清楚“去哪、有谁、大概几点回”，评估完体力与行程后再决定去不去", weights: [0, 2, 1, -1] },
-          { label: "C", text: "脑子里迅速脑补出门后的社交能耗和回家后的疲惫感，犹豫要不要找个理由推掉", weights: [-1, 0, 2, 0] },
-          { label: "D", text: "只要是关系好的朋友喊，哪怕有点懒也愿意收拾一下出门陪对方逛逛", weights: [-1, -1, 0, 2] }
-        ]
-      },
-      {
-        q: "Q3. 假如霍格沃茨的楼梯每天都在随机乱变，你赶着去参加一场重要聚会，结果楼梯把你送到了一个从未见过的温室，你会？",
-        illus: `<svg class="w-48 h-20" viewBox="0 0 180 76" fill="none">
-          <path d="M24 58H44V46H64V34H84V22" stroke="#92400E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M112 58C112 36 128 22 142 22C156 22 164 36 164 58H112Z" fill="#DCFCE7" stroke="#15803D" stroke-width="2"/>
-          <circle cx="136" cy="44" r="6" fill="#F43F5E"/>
-          <circle cx="148" cy="48" r="5" fill="#FBBF24"/>
-          <path d="M136 50V58M148 53V58" stroke="#15803D" stroke-width="2"/>
-        </svg>`,
-        options: [
-          { label: "A", text: "既来之则安之，直接推门进去探险，聚会晚点到也没关系", weights: [2, 0, 1, -1] },
-          { label: "B", text: "立刻观察温室里的植物和窗外地标，重新定位并找一条抄近道的捷径", weights: [1, 2, 1, 0] },
-          { label: "C", text: "蹲下来研究这些奇异植物的发光原理，顺便琢磨楼梯乱变的规律", weights: [-1, 0, 2, 0] },
-          { label: "D", text: "马上在群里发定位喊大家：“我迷路了但这里超好看，你们快来找我！”", weights: [0, -1, -1, 2] }
-        ]
-      },
-      {
-        q: "Q4. 你忙完一阵打开手机，发现好朋友群里已经刷了 99+ 条未读消息，你会怎么处理？",
-        illus: `<svg class="w-48 h-20" viewBox="0 0 180 76" fill="none">
-          <rect x="46" y="16" width="88" height="44" rx="12" fill="#FFFFFF" stroke="#78350F" stroke-width="2"/>
-          <circle cx="72" cy="38" r="4" fill="#F59E0B"/>
-          <circle cx="90" cy="38" r="4" fill="#10B981"/>
-          <circle cx="108" cy="38" r="4" fill="#3B82F6"/>
-          <rect x="116" y="10" width="34" height="18" rx="9" fill="#DC2626"/>
-          <text x="123" y="22" font-size="10" font-weight="bold" fill="#FFFFFF">99+</text>
-        </svg>`,
-        options: [
-          { label: "A", text: "懒得爬楼，直接空降发一句「发生什么事了？谁给我省流总结一下」", weights: [2, 0, -1, 0] },
-          { label: "B", text: "迅速拉到最上面瞄几眼关键词，精准锁定核心八卦和最终结论再插话", weights: [0, 2, 1, -1] },
-          { label: "C", text: "像考古一样从第一条逐字逐句爬楼，甚至还要顺手点开中间分享的链接", weights: [-1, 0, 2, 0] },
-          { label: "D", text: "一边爬楼一边给每个发言的朋友补点表情包或回复，确保没人被冷落", weights: [-1, -1, 0, 2] }
-        ]
-      },
-      {
-        q: "Q5. 朋友聚会拍照时，摄影师喊“三二一，大家摆一个最能代表自己的动作”，你通常会？",
-        illus: `<svg class="w-48 h-20" viewBox="0 0 180 76" fill="none">
-          <rect x="56" y="22" width="68" height="40" rx="10" fill="#292524" stroke="#FBBF24" stroke-width="2"/>
-          <circle cx="90" cy="42" r="13" fill="#38BDF8" stroke="#FFFFFF" stroke-width="2.5"/>
-          <circle cx="86" cy="38" r="3" fill="#FFFFFF" opacity="0.8"/>
-          <rect x="76" y="15" width="28" height="7" rx="3" fill="#57534E"/>
-          <path d="M134 18L137 25L144 28L137 31L134 38L131 31L124 28L131 25L134 18Z" fill="#FBBF24"/>
-        </svg>`,
-        options: [
-          { label: "A", text: "瞬间做出最夸张、最抢镜的姿势，誓要成为整张照片的视觉中心", weights: [2, 0, -1, 0] },
-          { label: "B", text: "迅速找好显脸小、光线最好的 C 位角度，表情管理拉满", weights: [0, 2, 0, -1] },
-          { label: "C", text: "脑子卡壳半秒，最后比了一个连自己都不知道什么意思的抽象手势", weights: [-1, 0, 2, 0] },
-          { label: "D", text: "习惯性搂住旁边朋友的肩膀，或者凑到大家中间一起比耶", weights: [-1, -1, -1, 2] }
-        ]
-      },
-      {
-        q: "Q6. 厄里斯魔镜（能照出人内心最深处渴望的镜子）就摆在你面前，但看一眼需要付出代价，你会？",
-        illus: `<svg class="w-48 h-20" viewBox="0 0 180 76" fill="none">
-          <ellipse cx="90" cy="38" rx="22" ry="28" fill="#E0F2FE" stroke="#D97706" stroke-width="3.5"/>
-          <path d="M80 26L94 42M86 22L98 36" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="M76 66H104" stroke="#92400E" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="56" cy="28" r="2.5" fill="#F59E0B"/>
-          <circle cx="124" cy="46" r="2.5" fill="#F59E0B"/>
-        </svg>`,
-        options: [
-          { label: "A", text: "毫不犹豫走上去看！哪怕代价不小，我也绝不留遗憾", weights: [2, -1, 1, 0] },
-          { label: "B", text: "先评估代价和收益比，如果对现实生活没有实际帮助，看它干嘛？", weights: [0, 2, 1, -1] },
-          { label: "C", text: "绕到镜子背面看看它的魔法构造，好奇它是怎么读取人类记忆的", weights: [-1, 0, 2, 0] },
-          { label: "D", text: "不太想看自己，反而想拉着重要的人一起站上去，看看镜子里有没有彼此", weights: [-1, -1, 0, 2] }
-        ]
-      },
-      {
-        q: "Q7. 如果只能选一种“听起来很鸡肋、但其实很好玩”的超能力，你要哪一个？",
-        illus: `<svg class="w-48 h-20" viewBox="0 0 180 76" fill="none">
-          <circle cx="58" cy="40" r="16" fill="#FDE68A" stroke="#92400E" stroke-width="2"/>
-          <circle cx="53" cy="37" r="2" fill="#451A03"/>
-          <circle cx="63" cy="37" r="2" fill="#451A03"/>
-          <path d="M54 44C56 46 60 46 62 44" stroke="#451A03" stroke-width="1.8" stroke-linecap="round"/>
-          <path d="M104 46V24L124 20V42" stroke="#DC2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="100" cy="46" r="4.5" fill="#DC2626"/>
-          <circle cx="120" cy="42" r="4.5" fill="#DC2626"/>
-          <path d="M138 30C143 26 149 28 150 33C151 28 157 26 162 30C166 34 160 42 150 48C140 42 134 34 138 30Z" fill="#FB7185"/>
-        </svg>`,
-        options: [
-          { label: "A", text: "每次打响指都能让周围方圆五米的背景音乐瞬间变成热血大片配乐", weights: [2, 0, -1, 1] },
-          { label: "B", text: "只要盯着一个人看三秒，就能知道他此刻最想吃什么或最想要什么", weights: [0, 2, 1, 0] },
-          { label: "C", text: "可以听懂家里所有电器、家具和植物在没人时的内部吐槽", weights: [-1, 0, 2, 0] },
-          { label: "D", text: "无论走到哪里，都能自动吸引方圆十米内所有流浪猫狗过来贴贴", weights: [-1, -1, -1, 2] }
-        ]
-      },
-      {
-        q: "Q8. 聚会玩到深夜准备散场，大家在门口互相推让“谁先走”，你的真实内心 OS 是？",
-        illus: `<svg class="w-48 h-20" viewBox="0 0 180 76" fill="none">
-          <path d="M52 24C44 28 42 40 48 48C54 56 66 56 72 50C62 50 56 42 56 32C56 28 54 25 52 24Z" fill="#FBBF24" stroke="#92400E" stroke-width="1.8"/>
-          <rect x="96" y="34" width="44" height="18" rx="6" fill="#EF4444" stroke="#7F1D1D" stroke-width="2"/>
-          <circle cx="106" cy="54" r="5" fill="#1C1917"/>
-          <circle cx="130" cy="54" r="5" fill="#1C1917"/>
-          <circle cx="144" cy="40" r="2.5" fill="#FEF08A"/>
-        </svg>`,
-        options: [
-          { label: "A", text: "“走啊！趁现在精神正好，要不要再去续个夜宵摊？”", weights: [2, 0, -1, 1] },
-          { label: "B", text: "“算好打车高峰期了，再聊三分钟我就准时叫车撤退，绝不硬撑。”", weights: [0, 2, 1, -1] },
-          { label: "C", text: "“突然觉得刚才聊的某个话题好有意思，回家路上我得再复盘一下。”", weights: [-1, 0, 2, 0] },
-          { label: "D", text: "“看大家都安全上车、收到报平安的消息，我才能安心回家睡觉。”", weights: [-1, -1, 0, 2] }
-        ]
-      },
-      {
-        q: "Q9. 如果你可以拥有一件“隐形斗篷”，但每周只能使用一次（每次 1 小时），你最可能用它来干嘛？",
-        illus: `<svg class="w-48 h-20" viewBox="0 0 180 76" fill="none">
-          <path d="M90 14L62 58H118L90 14Z" fill="#A78BFA" fill-opacity="0.35" stroke="#6D28D9" stroke-width="2" stroke-dasharray="4 3" stroke-linejoin="round"/>
-          <circle cx="84" cy="36" r="2.5" fill="#4C1D95"/>
-          <circle cx="96" cy="36" r="2.5" fill="#4C1D95"/>
-          <path d="M87 42C89 44 91 44 93 42" stroke="#4C1D95" stroke-width="1.8" stroke-linecap="round"/>
-        </svg>`,
-        options: [
-          { label: "A", text: "溜进平时绝对进不去的禁区或后台，体验一把刺激的冒险", weights: [2, 1, 0, -1] },
-          { label: "B", text: "在关键谈判或社交局前暗中观察，掌握别人不知道的一手信息", weights: [0, 2, 1, -1] },
-          { label: "C", text: "纯粹为了享受“世界暂时找不到我”的绝对独处和放空时间", weights: [-1, 0, 2, 0] },
-          { label: "D", text: "偷偷跟在朋友后面，在他们遇到小麻烦时暗中帮一把不留名", weights: [0, 0, -1, 2] }
-        ]
-      },
-      {
-        q: "Q10. 如果你一觉醒来发现世界发生了一个微小的变化——「所有动物都会说人话，但它们普遍性格很冷漠」，你第一件事会去干嘛？",
-        illus: `<svg class="w-48 h-20" viewBox="0 0 180 76" fill="none">
-          <path d="M52 28L58 18L66 26H78L86 18L92 28V48C92 54 84 58 72 58C60 58 52 54 52 48V28Z" fill="#F5F5F4" stroke="#44403C" stroke-width="2"/>
-          <path d="M62 37H68M76 37H82" stroke="#44403C" stroke-width="2" stroke-linecap="round"/>
-          <path d="M69 44H75" stroke="#44403C" stroke-width="2" stroke-linecap="round"/>
-          <rect x="102" y="18" width="44" height="22" rx="8" fill="#FFFFFF" stroke="#44403C" stroke-width="1.8"/>
-          <text x="111" y="32" font-size="10" font-weight="bold" fill="#44403C">呵，人类</text>
-        </svg>`,
-        options: [
-          { label: "A", text: "立刻冲去动物园或公园跟大鹅/野猫对线，看看谁气场更强", weights: [2, 0, -1, 0] },
-          { label: "B", text: "迅速思考怎么跟小区流浪猫搞好关系，让它们帮我打听整栋楼的八卦情报", weights: [0, 2, 1, -1] },
-          { label: "C", text: "找一只看起来最老成的乌龟或老狗深度访谈，研究动物世界的哲学观", weights: [-1, 0, 2, 0] },
-          { label: "D", text: "赶紧买一堆高级罐头去讨好朋友家的宠物，替朋友问问它平时开不开心", weights: [-1, -1, 0, 2] }
-        ]
-      },
-      {
-        q: "Q11. 和朋友一起挑一部没人看过的电影，刚看 15 分钟发现剧情有点无聊，你会？",
-        illus: `<svg class="w-48 h-20" viewBox="0 0 180 76" fill="none">
-          <path d="M54 32L58 58H82L86 32H54Z" fill="#EF4444" stroke="#7F1D1D" stroke-width="2"/>
-          <circle cx="62" cy="28" r="5" fill="#FEF08A"/>
-          <circle cx="70" cy="25" r="6" fill="#FDE047"/>
-          <circle cx="78" cy="28" r="5" fill="#FEF08A"/>
-          <rect x="102" y="24" width="38" height="32" rx="6" fill="#1E293B" stroke="#F59E0B" stroke-width="2"/>
-          <text x="111" y="44" font-size="11" font-weight="bold" fill="#94A3B8">Zzz</text>
-        </svg>`,
-        options: [
-          { label: "A", text: "果断提议“换一部吧，别浪费时间了”，顺手接过遥控器挑个刺激的", weights: [2, 0, -1, 0] },
-          { label: "B", text: "快速扫一眼豆瓣评分和剧透短评，确认后面有没有高能反转再决定留不留", weights: [0, 2, 1, -1] },
-          { label: "C", text: "开始认真吐槽它的叙事漏洞、运镜逻辑和角色动机，边看边解构反而看进去了", weights: [-1, 0, 2, 0] },
-          { label: "D", text: "只要旁边朋友看得还挺津津有味，就安静陪着看完不扫大家的兴", weights: [-1, -1, 0, 2] }
-        ]
-      },
-      {
-        q: "Q12. 外星文明派使者来地球考察人类，随机抽中你做 5 分钟代表发言，你最想向他们展示什么？",
-        illus: `<svg class="w-48 h-20" viewBox="0 0 180 76" fill="none">
-          <ellipse cx="90" cy="40" rx="34" ry="11" fill="#34D399" stroke="#065F46" stroke-width="2"/>
-          <path d="M72 36C72 24 108 24 108 36" fill="#A7F3D0" stroke="#065F46" stroke-width="2"/>
-          <circle cx="84" cy="30" r="2" fill="#064E3B"/>
-          <circle cx="96" cy="30" r="2" fill="#064E3B"/>
-          <path d="M78 51L70 64H110L102 51" fill="#FDE047" fill-opacity="0.45"/>
-        </svg>`,
-        options: [
-          { label: "A", text: "带他们去体验人类最热血刺激的极限运动、演唱会或蹦迪现场", weights: [2, 0, -1, 1] },
-          { label: "B", text: "给他们展示人类的博弈游戏、商业规则和“如何用最小代价换最大利益”", weights: [0, 2, 1, -1] },
-          { label: "C", text: "跟他们探讨人类那些毫无实用价值、但美得惊人的艺术、音乐和奇怪梦境", weights: [-1, 0, 2, 0] },
-          { label: "D", text: "请他们吃一顿热气腾腾的火锅或烧烤，让他们感受人类聚在一起的烟火气", weights: [-1, -1, -1, 2] }
-        ]
-      },
-      {
-        q: "Q13. 如果霍格沃茨允许每个人带一只“非传统宠物”入学，你的第一直觉是？",
-        illus: `<svg class="w-48 h-20" viewBox="0 0 180 76" fill="none">
-          <circle cx="56" cy="42" r="14" fill="#FCA5A5" stroke="#991B1B" stroke-width="2"/>
-          <path d="M48 30L44 22L53 28M64 30L68 22L59 28" stroke="#991B1B" stroke-width="2" stroke-linecap="round"/>
-          <circle cx="52" cy="40" r="2" fill="#450A0A"/>
-          <circle cx="60" cy="40" r="2" fill="#450A0A"/>
-          <ellipse cx="122" cy="44" rx="16" ry="13" fill="#FDE68A" stroke="#92400E" stroke-width="2"/>
-          <circle cx="117" cy="41" r="2" fill="#451A03"/>
-          <circle cx="127" cy="41" r="2" fill="#451A03"/>
-          <ellipse cx="122" cy="46" rx="4" ry="2.5" fill="#D97706"/>
-        </svg>`,
-        options: [
-          { label: "A", text: "一只脾气暴躁但护主、随时准备喷火的小火龙幼崽", weights: [2, 0, -1, 1] },
-          { label: "B", text: "一只眼神高冷、只听得懂暗号、能帮你传递秘密纸条的黑猫", weights: [0, 2, 1, -1] },
-          { label: "C", text: "一只每天都在发呆、会用奇怪眼神盯着你看的水母或变色龙", weights: [-1, 0, 2, 0] },
-          { label: "D", text: "一只圆滚滚、走起路来摇摇晃晃、谁摸都给抱的胖企鹅/水豚", weights: [-1, -1, -1, 2] }
-        ]
-      }
-    ];
+    const BASE_QUESTIONS = [{"q": "某天凌晨，你发现街角出现一台不收钱的自动贩卖机，每人一生只能选一次。你会选？", "illus": "<span style=\"font-size:48px\">🍬 ✨</span>", "options": [{"label": "A", "text": "重温人生中最快乐一天的糖", "weights": [0, 0, 0, 0, 0, 0, 2, 0]}, {"label": "B", "text": "写着平行宇宙里你的职业的纸条", "weights": [0, 2, 1, 0, 1, 0, 0, 0]}, {"label": "C", "text": "让无聊事情变有趣的硬币", "weights": [1, 2, 0, 0, 0, 0, 0, 0]}, {"label": "D", "text": "永不过期、目的地自填的车票", "weights": [1, 1, 2, 0, 0, 0, 0, 0]}]}, {"q": "如果你是一座岛屿，你希望别人怎么登岛？", "illus": "<span style=\"font-size:48px\">🏝️ ✨</span>", "options": [{"label": "A", "text": "乘固定班次渡轮，岛上永远有他们的位置", "weights": [0, 0, 0, 0, 0, 2, 2, 0]}, {"label": "B", "text": "提前寄信，由我决定何时开放港口", "weights": [0, 0, 2, 0, 0, 1, 0, 0]}, {"label": "C", "text": "因为意外迷航偶然发现这里", "weights": [1, 2, 0, 0, 0, 0, 1, 0]}, {"label": "D", "text": "带着研究了很久的地图终于找到这里", "weights": [0, 1, 0, 0, 2, 1, 0, 0]}]}, {"q": "如果你的影子拥有独立人格，你希望它有什么特点？", "illus": "<span style=\"font-size:48px\">🌙 ✨</span>", "options": [{"label": "A", "text": "总能想到我没想过的事情", "weights": [0, 2, 0, 0, 2, 0, 0, 0]}, {"label": "B", "text": "替我做一直犹豫着没做的事", "weights": [2, 0, 0, 1, 0, 0, 0, 0]}, {"label": "C", "text": "知道何时消失，给我留空间", "weights": [0, 0, 2, 0, 0, 0, 0, 1]}, {"label": "D", "text": "记得所有被我遗忘的小事", "weights": [0, 0, 0, 0, 1, 0, 2, 1]}]}, {"q": "宇宙客服通知你可以免费领取一项人生补偿，你选？", "illus": "<span style=\"font-size:48px\">🎁 ✨</span>", "options": [{"label": "A", "text": "每年额外一个不受安排限制的星期", "weights": [0, 1, 2, 0, 0, 0, 0, 0]}, {"label": "B", "text": "三次重新做出重要决定的机会", "weights": [1, 0, 1, 2, 0, 0, 0, 0]}, {"label": "C", "text": "记录所有擦肩而过的有趣故事的书", "weights": [0, 2, 0, 0, 2, 0, 0, 0]}, {"label": "D", "text": "每年邀请几个人重温快乐瞬间", "weights": [0, 0, 0, 0, 0, 0, 2, 1]}]}, {"q": "如果人生是一部电影，你希望片尾出现什么彩蛋？", "illus": "<span style=\"font-size:48px\">🎬 ✨</span>", "options": [{"label": "A", "text": "多年以后，电影里的人又聚在一起", "weights": [0, 0, 0, 0, 0, 0, 2, 0]}, {"label": "B", "text": "原来主角还有不为人知的身份", "weights": [0, 2, 1, 0, 0, 0, 0, 0]}, {"label": "C", "text": "主角踏上新的旅程", "weights": [2, 1, 1, 0, 0, 0, 0, 0]}, {"label": "D", "text": "不起眼的细节突然解释了整部电影", "weights": [0, 0, 0, 0, 2, 1, 0, 0]}]}, {"q": "哪件事最接近你心中浪漫的定义？", "illus": "<span style=\"font-size:48px\">💌 ✨</span>", "options": [{"label": "A", "text": "有人陪你实现曾经觉得不可能的愿望", "weights": [1, 0, 0, 2, 0, 0, 1, 0]}, {"label": "B", "text": "多年以后有人依然记得你随口说的话", "weights": [0, 0, 0, 0, 0, 0, 2, 1]}, {"label": "C", "text": "各自做喜欢的事，却知道对方就在附近", "weights": [0, 0, 2, 0, 0, 0, 1, 1]}, {"label": "D", "text": "一起经历计划之外的美好事情", "weights": [1, 2, 0, 0, 0, 0, 1, 0]}]}, {"q": "空闲周末朋友突然约你出门，你最在意什么？", "illus": "<span style=\"font-size:48px\">☕ ✨</span>", "options": [{"label": "A", "text": "有没有特别值得体验的事情", "weights": [1, 2, 0, 0, 0, 0, 0, 0]}, {"label": "B", "text": "能不能按照自己的节奏安排时间", "weights": [0, 0, 2, 0, 0, 1, 0, 0]}, {"label": "C", "text": "是哪些人一起出去", "weights": [0, 0, 0, 0, 0, 0, 2, 0]}, {"label": "D", "text": "是否比原本安排更有吸引力", "weights": [0, 0, 1, 1, 1, 1, 0, 0]}]}, {"q": "朋友群里突然出现99+条未读消息，你会？", "illus": "<span style=\"font-size:48px\">💬 ✨</span>", "options": [{"label": "A", "text": "先看最后几条判断发生了什么", "weights": [1, 0, 0, 0, 0, 2, 0, 0]}, {"label": "B", "text": "从头看，不想错过任何细节", "weights": [0, 1, 0, 0, 2, 1, 0, 0]}, {"label": "C", "text": "看看有没有人在找我再决定", "weights": [0, 0, 1, 0, 0, 0, 1, 1]}, {"label": "D", "text": "直接空降：谁来给我讲讲？", "weights": [2, 0, 0, 0, 0, 0, 1, 0]}]}, {"q": "和朋友旅行时原定景点突然关闭，你更倾向于？", "illus": "<span style=\"font-size:48px\">🗺️ ✨</span>", "options": [{"label": "A", "text": "找家舒服的店坐下商量", "weights": [0, 0, 0, 0, 0, 1, 1, 2]}, {"label": "B", "text": "打开地图寻找意外的好地方", "weights": [1, 2, 0, 0, 1, 0, 0, 0]}, {"label": "C", "text": "调整路线保留其他安排", "weights": [1, 0, 0, 1, 0, 2, 0, 0]}, {"label": "D", "text": "把今天变成自由探索日", "weights": [2, 2, 1, 0, 0, 0, 0, 0]}]}, {"q": "一家电影院专门播放人类的梦，你会选哪部？", "illus": "<span style=\"font-size:48px\">🎞️ ✨</span>", "options": [{"label": "A", "text": "《一百年后的人类日常》", "weights": [0, 2, 0, 0, 2, 0, 0, 0]}, {"label": "B", "text": "《如果当初我做了另一个选择》", "weights": [0, 0, 1, 1, 2, 0, 0, 0]}, {"label": "C", "text": "《世界上最荒诞的一天》", "weights": [1, 2, 0, 0, 0, 0, 0, 0]}, {"label": "D", "text": "《那些我们以为已经忘记的人》", "weights": [0, 0, 0, 0, 1, 0, 2, 0]}]}, {"q": "和朋友看电影15分钟后发现很无聊，你会？", "illus": "<span style=\"font-size:48px\">🍿 ✨</span>", "options": [{"label": "A", "text": "小声吐槽，把烂片变成快乐来源", "weights": [1, 1, 0, 0, 0, 0, 1, 0]}, {"label": "B", "text": "再看一会儿，想知道导演怎么圆回来", "weights": [0, 1, 0, 0, 2, 0, 0, 0]}, {"label": "C", "text": "问问大家是否也无聊再决定", "weights": [0, 0, 0, 0, 0, 1, 1, 2]}, {"label": "D", "text": "提议换一部，今晚时间有限", "weights": [2, 0, 1, 1, 0, 0, 0, 0]}]}, {"q": "精心准备的礼物没有让朋友表现出特别惊喜，你第一反应是？", "illus": "<span style=\"font-size:48px\">🎀 ✨</span>", "options": [{"label": "A", "text": "可能对方表达开心的方式不同", "weights": [0, 0, 0, 0, 1, 0, 0, 2]}, {"label": "B", "text": "好奇自己是否理解错了对方的喜好", "weights": [0, 0, 0, 0, 2, 0, 0, 1]}, {"label": "C", "text": "礼物送出去就完成了，不必期待特定反应", "weights": [0, 0, 2, 0, 0, 0, 0, 0]}, {"label": "D", "text": "下次准备一个更意想不到的惊喜", "weights": [1, 1, 0, 1, 0, 0, 0, 1]}]}, {"q": "如果有一座关于你的博物馆，你希望收藏什么？", "illus": "<span style=\"font-size:48px\">🏛️ ✨</span>", "options": [{"label": "A", "text": "当时普通、后来怀念的瞬间", "weights": [0, 0, 0, 0, 0, 0, 2, 0]}, {"label": "B", "text": "想象过却没有实现的人生", "weights": [0, 2, 1, 1, 0, 0, 0, 0]}, {"label": "C", "text": "别人眼中的你与自己眼中的你", "weights": [0, 0, 0, 0, 2, 0, 1, 1]}, {"label": "D", "text": "改变人生走向的重要决定", "weights": [1, 0, 1, 2, 0, 0, 0, 0]}]}, {"q": "如果拥有一间永远不会消失的房间，你希望它是？", "illus": "<span style=\"font-size:48px\">🪟 ✨</span>", "options": [{"label": "A", "text": "所有东西都能按照自己想法改变", "weights": [0, 0, 2, 0, 0, 1, 0, 0]}, {"label": "B", "text": "有长桌暖灯，随时邀请朋友", "weights": [0, 0, 0, 0, 0, 0, 2, 1]}, {"label": "C", "text": "每天开窗都看到不同风景", "weights": [1, 2, 0, 0, 0, 0, 0, 0]}, {"label": "D", "text": "装满书、收藏品和未解之谜", "weights": [0, 1, 0, 0, 2, 1, 0, 0]}]}, {"q": "未来的你只能寄回来一句话，你希望看到？", "illus": "<span style=\"font-size:48px\">🦉 ✨</span>", "options": [{"label": "A", "text": "后来你真的做到了", "weights": [1, 0, 0, 2, 0, 0, 0, 0]}, {"label": "B", "text": "原来很多事情和当初想的不一样", "weights": [0, 1, 0, 0, 2, 0, 0, 0]}, {"label": "C", "text": "你最终过上了自己选择的生活", "weights": [0, 0, 2, 1, 0, 0, 0, 0]}, {"label": "D", "text": "那些重要的人后来都过得很好", "weights": [0, 0, 0, 0, 0, 0, 1, 2]}]}, {"q": "如果能把看不见的东西装进玻璃瓶收藏，你会收藏？", "illus": "<span style=\"font-size:48px\">🫙 ✨</span>", "options": [{"label": "A", "text": "久别重逢时的心情", "weights": [0, 0, 0, 0, 0, 0, 2, 0]}, {"label": "B", "text": "灵光一现的瞬间", "weights": [0, 1, 0, 0, 2, 0, 0, 0]}, {"label": "C", "text": "做出重要决定之后的释然", "weights": [1, 0, 2, 0, 0, 0, 0, 0]}, {"label": "D", "text": "一切皆有可能的期待感", "weights": [1, 2, 0, 0, 0, 0, 0, 0]}]}, {"q": "二手书店里有一本无名书，你希望第一页是什么？", "illus": "<span style=\"font-size:48px\">📖 ✨</span>", "options": [{"label": "A", "text": "尚未被解开的谜题", "weights": [0, 1, 0, 0, 2, 1, 0, 0]}, {"label": "B", "text": "陌生人写给未来读者的信", "weights": [0, 0, 0, 0, 1, 0, 1, 2]}, {"label": "C", "text": "通往秘密地点的地图", "weights": [2, 2, 0, 0, 0, 0, 0, 0]}, {"label": "D", "text": "可以实现愿望、细节自填的契约", "weights": [0, 0, 2, 2, 0, 0, 0, 0]}]}, {"q": "如果能增加一种新节日，你希望是什么？", "illus": "<span style=\"font-size:48px\">🎄 ✨</span>", "options": [{"label": "A", "text": "未完成之日：重新尝试放弃的事情", "weights": [2, 0, 0, 2, 0, 0, 0, 0]}, {"label": "B", "text": "无身份之日：暂时放下社会身份", "weights": [0, 1, 2, 0, 0, 0, 0, 0]}, {"label": "C", "text": "交换人生之日：体验另一种生活", "weights": [0, 2, 0, 0, 1, 0, 0, 1]}, {"label": "D", "text": "重逢之日：邀请许久未见的人吃饭", "weights": [0, 0, 0, 0, 0, 0, 2, 1]}]}, {"q": "玩桌游时发现规则没有明确说明的细节，你会？", "illus": "<span style=\"font-size:48px\">🎲 ✨</span>", "options": [{"label": "A", "text": "提出来让大家共同决定", "weights": [0, 0, 0, 0, 0, 1, 1, 2]}, {"label": "B", "text": "研究规则寻找最合理的解释", "weights": [0, 0, 0, 0, 2, 2, 0, 0]}, {"label": "C", "text": "先按自己认为合理的方式玩", "weights": [2, 0, 2, 0, 0, 0, 0, 0]}, {"label": "D", "text": "思考细节如何改变游戏策略", "weights": [0, 0, 0, 2, 1, 1, 0, 0]}]}, {"q": "和朋友共同经营小店，你最想负责什么？", "illus": "<span style=\"font-size:48px\">🏪 ✨</span>", "options": [{"label": "A", "text": "设计独一无二的商品", "weights": [0, 2, 1, 0, 1, 0, 0, 0]}, {"label": "B", "text": "决定未来发展方向", "weights": [1, 0, 1, 2, 0, 1, 0, 0]}, {"label": "C", "text": "和顾客聊天，让他们喜欢这里", "weights": [0, 0, 0, 0, 0, 0, 2, 2]}, {"label": "D", "text": "尝试各种新活动", "weights": [2, 2, 0, 1, 0, 0, 0, 0]}]}, {"q": "朋友讲述纠结的事，你不认同他的判断，你会？", "illus": "<span style=\"font-size:48px\">🫖 ✨</span>", "options": [{"label": "A", "text": "先问问题了解原因", "weights": [0, 0, 0, 0, 2, 0, 0, 2]}, {"label": "B", "text": "告诉他真实看法，让他自己决定", "weights": [1, 0, 2, 0, 0, 0, 0, 1]}, {"label": "C", "text": "了解他需要建议还是倾听", "weights": [0, 0, 0, 0, 0, 0, 1, 2]}, {"label": "D", "text": "梳理可行选择和后果", "weights": [0, 0, 0, 1, 1, 2, 0, 1]}]}, {"q": "花很长时间完成作品却和预期不同，你会？", "illus": "<span style=\"font-size:48px\">🎨 ✨</span>", "options": [{"label": "A", "text": "看看意外结果有没有独特价值", "weights": [0, 2, 0, 0, 1, 0, 0, 0]}, {"label": "B", "text": "找出问题，下次改进", "weights": [0, 0, 0, 1, 2, 2, 0, 0]}, {"label": "C", "text": "问问其他人怎么看", "weights": [0, 0, 0, 0, 1, 0, 1, 1]}, {"label": "D", "text": "重新做一个，更接近真正想要的东西", "weights": [2, 0, 1, 2, 0, 0, 0, 0]}]}, {"q": "外星人即将离开地球，只能送一件纪念品，你选？", "illus": "<span style=\"font-size:48px\">🛸 ✨</span>", "options": [{"label": "A", "text": "装满普通人日常照片的相机", "weights": [0, 0, 0, 0, 0, 0, 2, 1]}, {"label": "B", "text": "规则可以自由修改的扑克牌", "weights": [1, 2, 1, 0, 0, 0, 0, 0]}, {"label": "C", "text": "写满不同读者批注的二手书", "weights": [0, 0, 0, 0, 2, 0, 1, 1]}, {"label": "D", "text": "记录人类发明与探索的时间轴", "weights": [0, 1, 0, 2, 1, 0, 0, 0]}]}, {"q": "分院结束后收到未来自己的神秘包裹，你希望里面是什么？", "illus": "<span style=\"font-size:48px\">🗝️ ✨</span>", "options": [{"label": "A", "text": "属于未知地方的钥匙", "weights": [1, 2, 1, 0, 0, 0, 0, 0]}, {"label": "B", "text": "记录实现过哪些愿望的笔记本", "weights": [0, 0, 1, 2, 0, 1, 0, 0]}, {"label": "C", "text": "重要之人的手写信", "weights": [0, 0, 0, 0, 0, 0, 2, 1]}, {"label": "D", "text": "画满标记、修改痕迹和新路线的地图", "weights": [0, 1, 0, 0, 1, 2, 0, 0]}]}];
+ let QUESTIONS = BASE_QUESTIONS;
 
     // 四大学院配置与基准向量 [Drive, Cunning, Insight, Loyalty]（搭配Q版萌宠手绘徽章）
     const HOUSES = [
@@ -861,30 +588,13 @@
       }
     ];
 
-    // ==================== 2. 哈利波特《海德薇变奏曲》八音盒合成器 ====================
+    // ==================== 2. 哈利波特原创冬日魔法八音盒合成器 ====================
     let audioCtx = null;
     let isMusicPlaying = false;
     let musicLoopTimer = null;
 
     // Hedwig's Theme 经典八音盒音符序列 [频率Hz, 时长秒]
-    const HEDWIG_NOTES = [
-      [493.88, 0.36], // B4
-      [659.25, 0.54], // E5
-      [783.99, 0.18], // G5
-      [739.99, 0.36], // F#5
-      [659.25, 0.72], // E5
-      [987.77, 0.36], // B5
-      [880.00, 1.08], // A5
-      [739.99, 1.08], // F#5
-
-      [659.25, 0.54], // E5
-      [783.99, 0.18], // G5
-      [739.99, 0.36], // F#5
-      [622.25, 0.72], // D#5
-      [698.46, 0.36], // F5
-      [493.88, 1.25], // B4
-      [0, 0.35]       // 休止呼吸
-    ];
+    const HEDWIG_NOTES = [[523.25,.4],[659.25,.4],[880,.6],[783.99,.4],[587.33,.4],[698.46,.6],[659.25,.4],[523.25,.8],[0,.3],[440,.4],[523.25,.4],[698.46,.6],[659.25,.4],[587.33,.4],[493.88,.6],[523.25,.9],[0,.4]];
 
     function playCelestaNote(freq, startTime, duration) {
       if (!audioCtx || freq <= 0) return;
@@ -965,7 +675,7 @@
         showToast("已关闭魔法八音盒配乐");
       } else {
         startMagicMusic();
-        showToast("🎵 已开启《海德薇变奏曲》八音盒配乐");
+        showToast("🎵 已开启原创冬日魔法八音盒配乐");
       }
     }
 
@@ -1011,11 +721,13 @@
     }
 
     // ==================== 4. 答题流程控制 ====================
+    function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
     function startQuiz() {
       // 用户首次点击开始测试时自动触发魔法配乐
       if (!isMusicPlaying) {
         startMagicMusic();
       }
+      QUESTIONS = shuffle(BASE_QUESTIONS).map(q=>({...q,options:shuffle(q.options).map((a,i)=>({...a,label:'ABCD'[i]}))}));
       currentStep = 0;
       userAnswers = new Array(QUESTIONS.length).fill(null);
       switchScreen('screen-quiz');
@@ -1055,11 +767,14 @@
       }).join('');
     }
 
+    let advancing=false;
     function chooseOption(optionIdx) {
+      if(advancing)return; advancing=true;
       userAnswers[currentStep] = optionIdx;
       renderQuestion();
 
       setTimeout(() => {
+        advancing=false;
         if (currentStep < QUESTIONS.length - 1) {
           currentStep++;
           renderQuestion();
@@ -1070,6 +785,7 @@
     }
 
     function prevQuestion() {
+      if(advancing)return;
       if (currentStep > 0) {
         currentStep--;
         renderQuestion();
@@ -1101,45 +817,16 @@
       }, 1650);
     }
 
-    function calculateAndShowResult() {
-      // 纯粹基于 13 道题的 4 个维度有效非零平均分 [Drive, Cunning, Insight, Loyalty]
-      // 与所选头像印章（包括熊猫🐼在内）完全无关
-      const sums = [0, 0, 0, 0];
-      const counts = [0, 0, 0, 0];
-
-      userAnswers.forEach((optIdx, qIdx) => {
-        const chosenIdx = optIdx !== null ? optIdx : 0;
-        const w = QUESTIONS[qIdx].options[chosenIdx].weights;
-        for (let d = 0; d < 4; d++) {
-          if (w[d] !== 0) {
-            sums[d] += w[d];
-            counts[d] += 1;
-          }
-        }
-      });
-
-      const userVec = sums.map((s, d) => (counts[d] > 0 ? s / counts[d] : 0));
-
-      // 计算与四大学院基准向量的欧氏距离，仅输出唯一主分院结果
-      const ranked = HOUSES.map(house => {
-        let sqSum = 0;
-        for (let d = 0; d < 4; d++) {
-          const diff = userVec[d] - house.centroid[d];
-          sqSum += diff * diff;
-        }
-        return {
-          house,
-          distance: Math.sqrt(sqSum)
-        };
-      }).sort((a, b) => a.distance - b.distance);
-
-      const topMatch = ranked[0];
-      const affinity = Math.round(Math.max(65, 100 - topMatch.distance * 12));
-
-      renderResultCard(topMatch.house, affinity, userVec);
+    const DIM_NAMES=['行动倾向','探索欲','自主性','成就动机','认知深度','结构偏好','情感联结','共情关怀'];
+    const PROFILES=[[65,60,58,55,48,45,55,53],[57,52,65,65,58,60,48,48],[45,65,58,52,65,55,48,52],[52,48,48,50,53,57,65,65]];
+    function calculateAndShowResult(){
+      if(userAnswers.some(x=>x===null))return;
+      const vec=DIM_NAMES.map((_,d)=>{let sum=0,mu=0,variance=0;QUESTIONS.forEach((q,i)=>{let w=q.options.map(a=>a.weights[d]);let m=w.reduce((a,b)=>a+b,0)/4;mu+=m;variance+=w.reduce((a,b)=>a+(b-m)**2,0)/4;sum+=w[userAnswers[i]];});return 50+10*(sum-mu)/Math.sqrt(variance);});
+      const ranked=HOUSES.map((house,i)=>({house,d:Math.sqrt(PROFILES[i].reduce((a,b,j)=>a+(b-vec[j])**2,0))})).sort((a,b)=>a.d-b.d);
+      renderResultCard(ranked[0].house,Math.max(0,Math.round(100-ranked[0].d/Math.sqrt(8))),vec);
+      document.getElementById('res-house-title').textContent='副学院 · '+ranked[1].house.cn;
       switchScreen('screen-result');
     }
-
     function renderResultCard(house, affinity, userVec) {
       const rawName = document.getElementById('player-name-input').value.trim();
       const playerName = rawName || "神秘新生";
@@ -1160,18 +847,7 @@
       document.getElementById('res-house-title').textContent = house.title;
       document.getElementById('res-desc').textContent = house.desc;
 
-      // 更新 4 维度均分数值与进度条（将 [-1.0, +2.0] 映射到 0%~100%）
-      const dimIds = ['drive', 'cunning', 'insight', 'loyalty'];
-      userVec.forEach((val, idx) => {
-        const formatted = (val >= 0 ? '+' : '') + val.toFixed(2);
-        document.getElementById(`score-${dimIds[idx]}`).textContent = formatted;
-        const pct = Math.min(100, Math.max(8, ((val + 1.0) / 3.0) * 100));
-        document.getElementById(`bar-${dimIds[idx]}`).style.width = `${pct}%`;
-      });
-
-      // 绘制四维雷达图
-      drawRadarChart(userVec);
-
+      document.getElementById('dimension-panel').innerHTML=DIM_NAMES.map((n,i)=>`<div class="flex justify-between"><span>${n}</span><b>${userVec[i].toFixed(1)}</b></div><div class="h-1.5 bg-stone-200 rounded-full"><div class="h-full bg-emerald-700 rounded-full" style="width:${Math.max(0,Math.min(100,userVec[i]))}%"></div></div>`).join('');
       // 在结果海报右下角生成迷你分享二维码
       const shareUrl = document.getElementById('qr-url-input').value.trim() || window.location.href;
       renderQrCode('card-mini-qr', shareUrl, 54);
