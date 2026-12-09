@@ -223,29 +223,23 @@
         霍格沃茨学院分院测试
       </h1>
       <p class="text-xs sm:text-sm text-stone-600 leading-relaxed mb-5">
-        24 道日常奇想与聚会脑洞题，潜入你的真实直觉。<br/>
+        28 道日常奇想与聚会脑洞题，潜入你的真实直觉。<br/>
         伴随原创冬日魔法八音盒旋律，揭晓你的专属学院！
       </p>
 
       <!-- 玩家昵称与专属小头像设置 -->
       <div class="bg-amber-900/5 border border-amber-900/15 rounded-2xl p-4 mb-5 text-left">
         <label class="block text-xs font-bold text-stone-700 mb-1.5">
-          你的巫师代号（将印在分院录取书上）
+          你的名字（将印在分院录取书上）
         </label>
         <input
           id="player-name-input"
           type="text"
-          maxlength="14"
-          placeholder="输入昵称，不填则默认「神秘新生」"
+          maxlength="40" required
+          placeholder="请输入名字"
           class="w-full px-3.5 py-2.5 rounded-xl bg-white/90 border border-amber-900/25 text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-700 mb-3"
         />
 
-        <label class="block text-xs font-bold text-stone-700 mb-1.5">
-          选一枚你的专属守护徽章（所有徽章公平计分）
-        </label>
-        <div id="badge-picker" class="grid grid-cols-9 gap-1.5">
-          <!-- 由 JS 渲染 9 个小图标 -->
-        </div>
       </div>
 
       <!-- 主按钮区 -->
@@ -277,7 +271,7 @@
           ← 上一题
         </button>
         <span id="progress-text" class="font-cinzel text-xs font-bold text-amber-900 tracking-wider">
-          Q1 / 24
+          Q1 / 28
         </span>
       </div>
 
@@ -400,6 +394,20 @@
         </button>
       </div>
 
+      <div class="parchment-card rounded-2xl p-4 text-stone-800 space-y-3">
+        <h3 class="font-bold text-base">✉️ 将魔法档案寄给自己</h3>
+        <p class="text-xs">保存全部28题答案、学院结果和八维得分。无需数据库，资料仅在当前浏览器中生成。邮件由你自己的邮箱发送。</p>
+        <form onsubmit="openArchiveEmail(event)" class="space-y-2">
+          <label for="archive-email" class="text-xs font-bold">收件邮箱</label>
+          <input id="archive-email" type="email" required placeholder="your@email.com" class="w-full rounded-xl border border-amber-900/25 bg-white p-2.5 text-sm" />
+          <button type="submit" class="w-full rounded-xl bg-red-800 text-white py-3 font-bold text-sm">打开邮件草稿 · 自己发送</button>
+        </form>
+        <button onclick="downloadArchive()" class="w-full rounded-xl bg-emerald-800 text-white py-2.5 text-sm font-bold">下载完整魔法档案 TXT</button>
+        <button onclick="copyArchive()" class="w-full rounded-xl border border-amber-900/25 py-2.5 text-sm">复制完整档案</button>
+        <details><summary class="text-sm cursor-pointer">预览全部答案及结果</summary><pre id="archive-preview" class="whitespace-pre-wrap break-words text-xs mt-2 max-h-80 overflow-auto"></pre></details>
+        <p id="archive-status" role="status" class="text-xs"></p>
+      </div>
+
       <button
         onclick="resetQuiz()"
         class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-amber-100/80 text-xs font-medium transition"
@@ -487,11 +495,10 @@
   <script>
     // ==================== 1. 专属图标与完整 13 题数据（含每题可爱手绘SVG插画） ====================
     // 所有 9 个头像印章完全一视同仁，没有任何特殊预设或偏向
-    const YZGL_BADGES = ['👄', '🫘', '🍅', '🔟', '🦫', '🐼', '🥚', '🎀', '🐭'];
-    let selectedBadge = '🦫';
+    let archiveText = "";
 
     // 13 道正式题目、专属可爱配图 SVG 及 4 维度隐藏权重 [Drive, Cunning, Insight, Loyalty]
-    const BASE_QUESTIONS = [{"q": "某天凌晨，你发现街角出现一台不收钱的自动贩卖机，每人一生只能选一次。你会选？", "illus": "<span style=\"font-size:48px\">🍬 ✨</span>", "options": [{"label": "A", "text": "重温人生中最快乐一天的糖", "weights": [0, 0, 0, 0, 0, 0, 2, 0]}, {"label": "B", "text": "写着平行宇宙里你的职业的纸条", "weights": [0, 2, 1, 0, 1, 0, 0, 0]}, {"label": "C", "text": "让无聊事情变有趣的硬币", "weights": [1, 2, 0, 0, 0, 0, 0, 0]}, {"label": "D", "text": "永不过期、目的地自填的车票", "weights": [1, 1, 2, 0, 0, 0, 0, 0]}]}, {"q": "如果你是一座岛屿，你希望别人怎么登岛？", "illus": "<span style=\"font-size:48px\">🏝️ ✨</span>", "options": [{"label": "A", "text": "乘固定班次渡轮，岛上永远有他们的位置", "weights": [0, 0, 0, 0, 0, 2, 2, 0]}, {"label": "B", "text": "提前寄信，由我决定何时开放港口", "weights": [0, 0, 2, 0, 0, 1, 0, 0]}, {"label": "C", "text": "因为意外迷航偶然发现这里", "weights": [1, 2, 0, 0, 0, 0, 1, 0]}, {"label": "D", "text": "带着研究了很久的地图终于找到这里", "weights": [0, 1, 0, 0, 2, 1, 0, 0]}]}, {"q": "如果你的影子拥有独立人格，你希望它有什么特点？", "illus": "<span style=\"font-size:48px\">🌙 ✨</span>", "options": [{"label": "A", "text": "总能想到我没想过的事情", "weights": [0, 2, 0, 0, 2, 0, 0, 0]}, {"label": "B", "text": "替我做一直犹豫着没做的事", "weights": [2, 0, 0, 1, 0, 0, 0, 0]}, {"label": "C", "text": "知道何时消失，给我留空间", "weights": [0, 0, 2, 0, 0, 0, 0, 1]}, {"label": "D", "text": "记得所有被我遗忘的小事", "weights": [0, 0, 0, 0, 1, 0, 2, 1]}]}, {"q": "宇宙客服通知你可以免费领取一项人生补偿，你选？", "illus": "<span style=\"font-size:48px\">🎁 ✨</span>", "options": [{"label": "A", "text": "每年额外一个不受安排限制的星期", "weights": [0, 1, 2, 0, 0, 0, 0, 0]}, {"label": "B", "text": "三次重新做出重要决定的机会", "weights": [1, 0, 1, 2, 0, 0, 0, 0]}, {"label": "C", "text": "记录所有擦肩而过的有趣故事的书", "weights": [0, 2, 0, 0, 2, 0, 0, 0]}, {"label": "D", "text": "每年邀请几个人重温快乐瞬间", "weights": [0, 0, 0, 0, 0, 0, 2, 1]}]}, {"q": "如果人生是一部电影，你希望片尾出现什么彩蛋？", "illus": "<span style=\"font-size:48px\">🎬 ✨</span>", "options": [{"label": "A", "text": "多年以后，电影里的人又聚在一起", "weights": [0, 0, 0, 0, 0, 0, 2, 0]}, {"label": "B", "text": "原来主角还有不为人知的身份", "weights": [0, 2, 1, 0, 0, 0, 0, 0]}, {"label": "C", "text": "主角踏上新的旅程", "weights": [2, 1, 1, 0, 0, 0, 0, 0]}, {"label": "D", "text": "不起眼的细节突然解释了整部电影", "weights": [0, 0, 0, 0, 2, 1, 0, 0]}]}, {"q": "哪件事最接近你心中浪漫的定义？", "illus": "<span style=\"font-size:48px\">💌 ✨</span>", "options": [{"label": "A", "text": "有人陪你实现曾经觉得不可能的愿望", "weights": [1, 0, 0, 2, 0, 0, 1, 0]}, {"label": "B", "text": "多年以后有人依然记得你随口说的话", "weights": [0, 0, 0, 0, 0, 0, 2, 1]}, {"label": "C", "text": "各自做喜欢的事，却知道对方就在附近", "weights": [0, 0, 2, 0, 0, 0, 1, 1]}, {"label": "D", "text": "一起经历计划之外的美好事情", "weights": [1, 2, 0, 0, 0, 0, 1, 0]}]}, {"q": "空闲周末朋友突然约你出门，你最在意什么？", "illus": "<span style=\"font-size:48px\">☕ ✨</span>", "options": [{"label": "A", "text": "有没有特别值得体验的事情", "weights": [1, 2, 0, 0, 0, 0, 0, 0]}, {"label": "B", "text": "能不能按照自己的节奏安排时间", "weights": [0, 0, 2, 0, 0, 1, 0, 0]}, {"label": "C", "text": "是哪些人一起出去", "weights": [0, 0, 0, 0, 0, 0, 2, 0]}, {"label": "D", "text": "是否比原本安排更有吸引力", "weights": [0, 0, 1, 1, 1, 1, 0, 0]}]}, {"q": "朋友群里突然出现99+条未读消息，你会？", "illus": "<span style=\"font-size:48px\">💬 ✨</span>", "options": [{"label": "A", "text": "先看最后几条判断发生了什么", "weights": [1, 0, 0, 0, 0, 2, 0, 0]}, {"label": "B", "text": "从头看，不想错过任何细节", "weights": [0, 1, 0, 0, 2, 1, 0, 0]}, {"label": "C", "text": "看看有没有人在找我再决定", "weights": [0, 0, 1, 0, 0, 0, 1, 1]}, {"label": "D", "text": "直接空降：谁来给我讲讲？", "weights": [2, 0, 0, 0, 0, 0, 1, 0]}]}, {"q": "和朋友旅行时原定景点突然关闭，你更倾向于？", "illus": "<span style=\"font-size:48px\">🗺️ ✨</span>", "options": [{"label": "A", "text": "找家舒服的店坐下商量", "weights": [0, 0, 0, 0, 0, 1, 1, 2]}, {"label": "B", "text": "打开地图寻找意外的好地方", "weights": [1, 2, 0, 0, 1, 0, 0, 0]}, {"label": "C", "text": "调整路线保留其他安排", "weights": [1, 0, 0, 1, 0, 2, 0, 0]}, {"label": "D", "text": "把今天变成自由探索日", "weights": [2, 2, 1, 0, 0, 0, 0, 0]}]}, {"q": "一家电影院专门播放人类的梦，你会选哪部？", "illus": "<span style=\"font-size:48px\">🎞️ ✨</span>", "options": [{"label": "A", "text": "《一百年后的人类日常》", "weights": [0, 2, 0, 0, 2, 0, 0, 0]}, {"label": "B", "text": "《如果当初我做了另一个选择》", "weights": [0, 0, 1, 1, 2, 0, 0, 0]}, {"label": "C", "text": "《世界上最荒诞的一天》", "weights": [1, 2, 0, 0, 0, 0, 0, 0]}, {"label": "D", "text": "《那些我们以为已经忘记的人》", "weights": [0, 0, 0, 0, 1, 0, 2, 0]}]}, {"q": "和朋友看电影15分钟后发现很无聊，你会？", "illus": "<span style=\"font-size:48px\">🍿 ✨</span>", "options": [{"label": "A", "text": "小声吐槽，把烂片变成快乐来源", "weights": [1, 1, 0, 0, 0, 0, 1, 0]}, {"label": "B", "text": "再看一会儿，想知道导演怎么圆回来", "weights": [0, 1, 0, 0, 2, 0, 0, 0]}, {"label": "C", "text": "问问大家是否也无聊再决定", "weights": [0, 0, 0, 0, 0, 1, 1, 2]}, {"label": "D", "text": "提议换一部，今晚时间有限", "weights": [2, 0, 1, 1, 0, 0, 0, 0]}]}, {"q": "精心准备的礼物没有让朋友表现出特别惊喜，你第一反应是？", "illus": "<span style=\"font-size:48px\">🎀 ✨</span>", "options": [{"label": "A", "text": "可能对方表达开心的方式不同", "weights": [0, 0, 0, 0, 1, 0, 0, 2]}, {"label": "B", "text": "好奇自己是否理解错了对方的喜好", "weights": [0, 0, 0, 0, 2, 0, 0, 1]}, {"label": "C", "text": "礼物送出去就完成了，不必期待特定反应", "weights": [0, 0, 2, 0, 0, 0, 0, 0]}, {"label": "D", "text": "下次准备一个更意想不到的惊喜", "weights": [1, 1, 0, 1, 0, 0, 0, 1]}]}, {"q": "如果有一座关于你的博物馆，你希望收藏什么？", "illus": "<span style=\"font-size:48px\">🏛️ ✨</span>", "options": [{"label": "A", "text": "当时普通、后来怀念的瞬间", "weights": [0, 0, 0, 0, 0, 0, 2, 0]}, {"label": "B", "text": "想象过却没有实现的人生", "weights": [0, 2, 1, 1, 0, 0, 0, 0]}, {"label": "C", "text": "别人眼中的你与自己眼中的你", "weights": [0, 0, 0, 0, 2, 0, 1, 1]}, {"label": "D", "text": "改变人生走向的重要决定", "weights": [1, 0, 1, 2, 0, 0, 0, 0]}]}, {"q": "如果拥有一间永远不会消失的房间，你希望它是？", "illus": "<span style=\"font-size:48px\">🪟 ✨</span>", "options": [{"label": "A", "text": "所有东西都能按照自己想法改变", "weights": [0, 0, 2, 0, 0, 1, 0, 0]}, {"label": "B", "text": "有长桌暖灯，随时邀请朋友", "weights": [0, 0, 0, 0, 0, 0, 2, 1]}, {"label": "C", "text": "每天开窗都看到不同风景", "weights": [1, 2, 0, 0, 0, 0, 0, 0]}, {"label": "D", "text": "装满书、收藏品和未解之谜", "weights": [0, 1, 0, 0, 2, 1, 0, 0]}]}, {"q": "未来的你只能寄回来一句话，你希望看到？", "illus": "<span style=\"font-size:48px\">🦉 ✨</span>", "options": [{"label": "A", "text": "后来你真的做到了", "weights": [1, 0, 0, 2, 0, 0, 0, 0]}, {"label": "B", "text": "原来很多事情和当初想的不一样", "weights": [0, 1, 0, 0, 2, 0, 0, 0]}, {"label": "C", "text": "你最终过上了自己选择的生活", "weights": [0, 0, 2, 1, 0, 0, 0, 0]}, {"label": "D", "text": "那些重要的人后来都过得很好", "weights": [0, 0, 0, 0, 0, 0, 1, 2]}]}, {"q": "如果能把看不见的东西装进玻璃瓶收藏，你会收藏？", "illus": "<span style=\"font-size:48px\">🫙 ✨</span>", "options": [{"label": "A", "text": "久别重逢时的心情", "weights": [0, 0, 0, 0, 0, 0, 2, 0]}, {"label": "B", "text": "灵光一现的瞬间", "weights": [0, 1, 0, 0, 2, 0, 0, 0]}, {"label": "C", "text": "做出重要决定之后的释然", "weights": [1, 0, 2, 0, 0, 0, 0, 0]}, {"label": "D", "text": "一切皆有可能的期待感", "weights": [1, 2, 0, 0, 0, 0, 0, 0]}]}, {"q": "二手书店里有一本无名书，你希望第一页是什么？", "illus": "<span style=\"font-size:48px\">📖 ✨</span>", "options": [{"label": "A", "text": "尚未被解开的谜题", "weights": [0, 1, 0, 0, 2, 1, 0, 0]}, {"label": "B", "text": "陌生人写给未来读者的信", "weights": [0, 0, 0, 0, 1, 0, 1, 2]}, {"label": "C", "text": "通往秘密地点的地图", "weights": [2, 2, 0, 0, 0, 0, 0, 0]}, {"label": "D", "text": "可以实现愿望、细节自填的契约", "weights": [0, 0, 2, 2, 0, 0, 0, 0]}]}, {"q": "如果能增加一种新节日，你希望是什么？", "illus": "<span style=\"font-size:48px\">🎄 ✨</span>", "options": [{"label": "A", "text": "未完成之日：重新尝试放弃的事情", "weights": [2, 0, 0, 2, 0, 0, 0, 0]}, {"label": "B", "text": "无身份之日：暂时放下社会身份", "weights": [0, 1, 2, 0, 0, 0, 0, 0]}, {"label": "C", "text": "交换人生之日：体验另一种生活", "weights": [0, 2, 0, 0, 1, 0, 0, 1]}, {"label": "D", "text": "重逢之日：邀请许久未见的人吃饭", "weights": [0, 0, 0, 0, 0, 0, 2, 1]}]}, {"q": "玩桌游时发现规则没有明确说明的细节，你会？", "illus": "<span style=\"font-size:48px\">🎲 ✨</span>", "options": [{"label": "A", "text": "提出来让大家共同决定", "weights": [0, 0, 0, 0, 0, 1, 1, 2]}, {"label": "B", "text": "研究规则寻找最合理的解释", "weights": [0, 0, 0, 0, 2, 2, 0, 0]}, {"label": "C", "text": "先按自己认为合理的方式玩", "weights": [2, 0, 2, 0, 0, 0, 0, 0]}, {"label": "D", "text": "思考细节如何改变游戏策略", "weights": [0, 0, 0, 2, 1, 1, 0, 0]}]}, {"q": "和朋友共同经营小店，你最想负责什么？", "illus": "<span style=\"font-size:48px\">🏪 ✨</span>", "options": [{"label": "A", "text": "设计独一无二的商品", "weights": [0, 2, 1, 0, 1, 0, 0, 0]}, {"label": "B", "text": "决定未来发展方向", "weights": [1, 0, 1, 2, 0, 1, 0, 0]}, {"label": "C", "text": "和顾客聊天，让他们喜欢这里", "weights": [0, 0, 0, 0, 0, 0, 2, 2]}, {"label": "D", "text": "尝试各种新活动", "weights": [2, 2, 0, 1, 0, 0, 0, 0]}]}, {"q": "朋友讲述纠结的事，你不认同他的判断，你会？", "illus": "<span style=\"font-size:48px\">🫖 ✨</span>", "options": [{"label": "A", "text": "先问问题了解原因", "weights": [0, 0, 0, 0, 2, 0, 0, 2]}, {"label": "B", "text": "告诉他真实看法，让他自己决定", "weights": [1, 0, 2, 0, 0, 0, 0, 1]}, {"label": "C", "text": "了解他需要建议还是倾听", "weights": [0, 0, 0, 0, 0, 0, 1, 2]}, {"label": "D", "text": "梳理可行选择和后果", "weights": [0, 0, 0, 1, 1, 2, 0, 1]}]}, {"q": "花很长时间完成作品却和预期不同，你会？", "illus": "<span style=\"font-size:48px\">🎨 ✨</span>", "options": [{"label": "A", "text": "看看意外结果有没有独特价值", "weights": [0, 2, 0, 0, 1, 0, 0, 0]}, {"label": "B", "text": "找出问题，下次改进", "weights": [0, 0, 0, 1, 2, 2, 0, 0]}, {"label": "C", "text": "问问其他人怎么看", "weights": [0, 0, 0, 0, 1, 0, 1, 1]}, {"label": "D", "text": "重新做一个，更接近真正想要的东西", "weights": [2, 0, 1, 2, 0, 0, 0, 0]}]}, {"q": "外星人即将离开地球，只能送一件纪念品，你选？", "illus": "<span style=\"font-size:48px\">🛸 ✨</span>", "options": [{"label": "A", "text": "装满普通人日常照片的相机", "weights": [0, 0, 0, 0, 0, 0, 2, 1]}, {"label": "B", "text": "规则可以自由修改的扑克牌", "weights": [1, 2, 1, 0, 0, 0, 0, 0]}, {"label": "C", "text": "写满不同读者批注的二手书", "weights": [0, 0, 0, 0, 2, 0, 1, 1]}, {"label": "D", "text": "记录人类发明与探索的时间轴", "weights": [0, 1, 0, 2, 1, 0, 0, 0]}]}, {"q": "分院结束后收到未来自己的神秘包裹，你希望里面是什么？", "illus": "<span style=\"font-size:48px\">🗝️ ✨</span>", "options": [{"label": "A", "text": "属于未知地方的钥匙", "weights": [1, 2, 1, 0, 0, 0, 0, 0]}, {"label": "B", "text": "记录实现过哪些愿望的笔记本", "weights": [0, 0, 1, 2, 0, 1, 0, 0]}, {"label": "C", "text": "重要之人的手写信", "weights": [0, 0, 0, 0, 0, 0, 2, 1]}, {"label": "D", "text": "画满标记、修改痕迹和新路线的地图", "weights": [0, 1, 0, 0, 1, 2, 0, 0]}]}];
+    const BASE_QUESTIONS = [{"q": "某天凌晨，街角出现了一台神秘的自动贩卖机，每个人一生只能从里面取走一件东西。你会选？", "layer": "needs", "illus": "<span style=\"font-size:48px\">🎁 ✨</span>", "options": [{"label": "A", "text": "一张能带你重返某个珍贵瞬间的照片", "weights": [0, 0, 0, 0, 0, 0, 2, 0]}, {"label": "B", "text": "一本关于平行宇宙中另一个自己的传记", "weights": [0, 1, 0, 0, 2, 0, 0, 0]}, {"label": "C", "text": "一枚可以随机开启一段奇妙经历的硬币", "weights": [1, 2, 0, 0, 0, 0, 0, 0]}, {"label": "D", "text": "一张目的地和出发时间都由自己决定的车票", "weights": [0, 0, 2, 0, 0, 0, 0, 0]}]}, {"q": "和朋友旅行时，原定的景点突然关闭了，而你们还有整整半天的时间。你更希望？", "layer": "behavior", "illus": "<span style=\"font-size:48px\">🗺️ ✨</span>", "options": [{"label": "A", "text": "找个舒服的地方坐下来，一起度过这半天", "weights": [0, 0, 0, 0, 0, 0, 2, 0]}, {"label": "B", "text": "让每个人推荐一个地点，再随机抽取一个", "weights": [0, 2, 0, 0, 0, 0, 0, 1]}, {"label": "C", "text": "重新规划路线，把原本想去的其他地方安排进去", "weights": [0, 0, 0, 1, 0, 2, 0, 0]}, {"label": "D", "text": "直接沿着一条看起来有趣的街道走下去", "weights": [2, 1, 0, 0, 0, 0, 0, 0]}]}, {"q": "如果你是一座岛屿，你最希望别人以什么方式来到这里？", "layer": "needs", "illus": "<span style=\"font-size:48px\">🏝️ ✨</span>", "options": [{"label": "A", "text": "这里有一条固定航线，熟悉的人随时可以回来", "weights": [0, 0, 0, 0, 0, 1, 2, 0]}, {"label": "B", "text": "提前寄来一封信，等我准备好再出发", "weights": [0, 0, 2, 0, 0, 1, 0, 0]}, {"label": "C", "text": "没有任何预设，在一次偶然的旅途中发现这里", "weights": [0, 2, 0, 0, 0, 0, 1, 0]}, {"label": "D", "text": "因为对这座岛充满好奇，慢慢寻找通往这里的航线", "weights": [0, 0, 0, 0, 2, 0, 1, 0]}]}, {"q": "如果你花了很长时间完成一件作品，最后却发现它和预期完全不同，你会？", "layer": "behavior", "illus": "<span style=\"font-size:48px\">🎨 ✨</span>", "options": [{"label": "A", "text": "试着把这个意外发展成一种新的风格", "weights": [1, 2, 0, 0, 0, 0, 0, 0]}, {"label": "B", "text": "找出造成差异的原因，记录下来", "weights": [0, 0, 0, 0, 2, 1, 0, 0]}, {"label": "C", "text": "找几个人看看，听听他们眼中的这件作品", "weights": [0, 0, 0, 0, 1, 0, 0, 2]}, {"label": "D", "text": "保留这件作品，再做一个更接近原本构想的版本", "weights": [1, 0, 0, 2, 0, 0, 0, 0]}]}, {"q": "宇宙决定赠送你额外的24小时，这24小时不会影响你原本的生活，你会怎么使用？", "layer": "values", "illus": "<span style=\"font-size:48px\">⏳ ✨</span>", "options": [{"label": "A", "text": "完成一件一直想做却没有时间做的事", "weights": [1, 0, 0, 2, 0, 0, 0, 0]}, {"label": "B", "text": "去体验一种完全陌生的生活", "weights": [1, 2, 0, 0, 0, 0, 0, 0]}, {"label": "C", "text": "和喜欢的人度过一个没有任何其他安排的日子", "weights": [0, 0, 0, 0, 0, 0, 2, 0]}, {"label": "D", "text": "不提前决定任何事情，完全按照当时的心情使用", "weights": [0, 1, 2, 0, 0, 0, 0, 0]}]}, {"q": "以下哪件事最接近你心中浪漫的定义？", "layer": "values", "illus": "<span style=\"font-size:48px\">✨ ✨</span>", "options": [{"label": "A", "text": "一起完成一件原本觉得不可能做到的事情", "weights": [0, 0, 0, 2, 0, 0, 1, 0]}, {"label": "B", "text": "多年以后，有人依然记得你随口说过的一句话", "weights": [0, 0, 0, 0, 0, 0, 2, 0]}, {"label": "C", "text": "各自拥有独立的世界，却始终愿意走进彼此的世界", "weights": [0, 0, 2, 0, 0, 0, 1, 0]}, {"label": "D", "text": "在一个平凡的日子里，共同经历了一场意料之外的奇遇", "weights": [0, 2, 0, 0, 0, 0, 1, 0]}]}, {"q": "你和几位朋友约好度过一个下午，但还没有决定做什么。你最喜欢哪种安排方式？", "layer": "behavior", "illus": "<span style=\"font-size:48px\">🧣 ✨</span>", "options": [{"label": "A", "text": "每个人提出一个想法，再找出大家都喜欢的部分", "weights": [0, 0, 0, 0, 0, 0, 1, 2]}, {"label": "B", "text": "提前选好几个不错的方案，到时候灵活调整", "weights": [0, 0, 1, 0, 0, 2, 0, 0]}, {"label": "C", "text": "见面以后再决定，看看当天有什么有趣的事情发生", "weights": [1, 2, 0, 0, 0, 0, 0, 0]}, {"label": "D", "text": "每个人可以有自己的安排，在想聚在一起的时候汇合", "weights": [0, 0, 2, 0, 0, 0, 1, 0]}]}, {"q": "你发现自己的影子每天晚上都会偷偷写日记，你最想知道它记录了什么？", "layer": "needs", "illus": "<span style=\"font-size:48px\">🌙 ✨</span>", "options": [{"label": "A", "text": "我没有注意到的、发生在身边的小事", "weights": [0, 0, 0, 0, 2, 0, 0, 0]}, {"label": "B", "text": "那些我曾经想做、最后却没有做的事情", "weights": [2, 0, 0, 0, 0, 0, 0, 0]}, {"label": "C", "text": "我在不同人面前表现出来的不同样子", "weights": [0, 0, 0, 0, 2, 0, 0, 1]}, {"label": "D", "text": "那些连我自己都没有察觉的想法", "weights": [0, 0, 0, 0, 2, 0, 0, 0]}]}, {"q": "大家一起玩一个从来没有玩过的桌游，你最享受哪个阶段？", "layer": "values", "illus": "<span style=\"font-size:48px\">🎲 ✨</span>", "options": [{"label": "A", "text": "刚开始尝试，所有人都还不知道会发生什么的时候", "weights": [1, 2, 0, 0, 0, 0, 0, 0]}, {"label": "B", "text": "逐渐理解规则，发现不同玩法之间联系的时候", "weights": [0, 0, 0, 0, 2, 0, 0, 0]}, {"label": "C", "text": "开始形成自己的策略，并且看到它奏效的时候", "weights": [0, 0, 0, 2, 1, 0, 0, 0]}, {"label": "D", "text": "游戏过程中出现只有这群人才懂的笑点的时候", "weights": [0, 0, 0, 0, 0, 0, 2, 0]}]}, {"q": "一家电影院可以播放从未真实发生过的人生片段，你最想看哪一部？", "layer": "needs", "illus": "<span style=\"font-size:48px\">🎬 ✨</span>", "options": [{"label": "A", "text": "《如果我选择了另一种人生》", "weights": [0, 0, 2, 0, 1, 0, 0, 0]}, {"label": "B", "text": "《那些我没有察觉的温柔瞬间》", "weights": [0, 0, 0, 0, 0, 0, 2, 0]}, {"label": "C", "text": "《如果世界按照另一套规则运转》", "weights": [0, 1, 0, 0, 2, 0, 0, 0]}, {"label": "D", "text": "《如果我尝试了所有曾经犹豫的事情》", "weights": [2, 1, 0, 0, 0, 0, 0, 0]}]}, {"q": "你和朋友一起看电影，刚看15分钟就发现剧情有点无聊。假设大家也没有特别想继续看，你会？", "layer": "behavior", "illus": "<span style=\"font-size:48px\">🍿 ✨</span>", "options": [{"label": "A", "text": "开始吐槽，把这部烂片变成今晚的快乐来源", "weights": [0, 2, 0, 0, 0, 0, 1, 0]}, {"label": "B", "text": "跳到后面看看，想知道故事究竟会怎么发展", "weights": [0, 0, 0, 0, 2, 0, 0, 0]}, {"label": "C", "text": "一起重新挑一部大家感兴趣的电影", "weights": [0, 0, 0, 0, 0, 0, 1, 2]}, {"label": "D", "text": "干脆换一种活动，没必要继续看电影", "weights": [2, 0, 1, 0, 0, 0, 0, 0]}]}, {"q": "你收到了一份朋友精心准备的礼物，你最容易被其中哪个细节打动？", "layer": "needs", "illus": "<span style=\"font-size:48px\">🎀 ✨</span>", "options": [{"label": "A", "text": "它恰好是我曾经无意间提到过的东西", "weights": [0, 0, 0, 0, 0, 0, 2, 0]}, {"label": "B", "text": "它让我发现了一种自己从未尝试过的兴趣", "weights": [0, 2, 0, 0, 0, 0, 0, 0]}, {"label": "C", "text": "它和我最近正在努力完成的一件事情有关", "weights": [0, 0, 0, 2, 0, 0, 0, 0]}, {"label": "D", "text": "它是朋友按照自己独特的想法为我创造的东西", "weights": [0, 0, 2, 0, 0, 0, 0, 0]}]}, {"q": "如果有一座关于你的博物馆，你最希望其中最大的展厅收藏什么？", "layer": "values", "illus": "<span style=\"font-size:48px\">🖼️ ✨</span>", "options": [{"label": "A", "text": "那些当时觉得普通、后来却很怀念的瞬间", "weights": [0, 0, 0, 0, 0, 0, 2, 0]}, {"label": "B", "text": "那些你曾经想象过、却没有真正实现的人生", "weights": [0, 2, 0, 0, 1, 0, 0, 0]}, {"label": "C", "text": "不同的人眼中的你，以及你眼中的自己", "weights": [0, 0, 0, 0, 2, 0, 0, 1]}, {"label": "D", "text": "那些改变了你人生走向的重要决定", "weights": [1, 0, 2, 0, 0, 0, 0, 0]}]}, {"q": "如果你可以拥有一间只属于自己的魔法房间，你希望它具有什么功能？", "layer": "needs", "illus": "<span style=\"font-size:48px\">🚪 ✨</span>", "options": [{"label": "A", "text": "所有物品都可以按照自己的想法重新组合", "weights": [0, 1, 2, 0, 0, 0, 0, 0]}, {"label": "B", "text": "每次打开窗户，都能看到一个从未见过的世界", "weights": [0, 2, 0, 0, 0, 0, 0, 0]}, {"label": "C", "text": "无论外面的生活如何变化，里面始终保持熟悉的样子", "weights": [0, 0, 0, 0, 0, 2, 0, 0]}, {"label": "D", "text": "无论相隔多远，想邀请的人都可以来到这里", "weights": [0, 0, 0, 0, 0, 0, 2, 0]}]}, {"q": "如果未来的你只能寄回来一句话，你最希望收到哪一句？", "layer": "values", "illus": "<span style=\"font-size:48px\">💌 ✨</span>", "options": [{"label": "A", "text": "那些你曾经以为做不到的事，后来都做到了。", "weights": [1, 0, 0, 2, 0, 0, 0, 0]}, {"label": "B", "text": "你后来发现了许多现在还无法想象的美好。", "weights": [0, 2, 0, 0, 0, 0, 0, 0]}, {"label": "C", "text": "你没有活成别人期待的样子，而是活成了自己喜欢的样子。", "weights": [0, 0, 2, 0, 0, 0, 0, 0]}, {"label": "D", "text": "那些你珍惜的人和时光，后来依然陪伴着你。", "weights": [0, 0, 0, 0, 0, 0, 2, 0]}]}, {"q": "如果有一种看不见、摸不着的东西可以被装进玻璃瓶里收藏，你会收藏什么？", "layer": "needs", "illus": "<span style=\"font-size:48px\">🫙 ✨</span>", "options": [{"label": "A", "text": "久别重逢时的心情", "weights": [0, 0, 0, 0, 0, 0, 2, 0]}, {"label": "B", "text": "灵光一现的瞬间", "weights": [0, 0, 0, 0, 2, 0, 0, 0]}, {"label": "C", "text": "做出重要决定之后的释然", "weights": [0, 0, 2, 0, 0, 0, 0, 0]}, {"label": "D", "text": "一切皆有可能的期待感", "weights": [0, 2, 0, 0, 0, 0, 0, 0]}]}, {"q": "你在一家魔法二手书店发现了四本没有书名的书，每本书都只有一个内容简介，你会带走哪一本？", "layer": "values", "illus": "<span style=\"font-size:48px\">📚 ✨</span>", "options": [{"label": "A", "text": "一个普通人一生中所有不为人知的故事", "weights": [0, 0, 0, 0, 1, 0, 0, 2]}, {"label": "B", "text": "一系列没有标准答案的奇妙谜题", "weights": [0, 0, 0, 0, 2, 0, 0, 0]}, {"label": "C", "text": "一份关于世界各地神秘地点的旅行手记", "weights": [0, 2, 0, 0, 0, 0, 0, 0]}, {"label": "D", "text": "一本记录某个梦想如何从构想到实现的完整笔记", "weights": [0, 0, 0, 2, 0, 1, 0, 0]}]}, {"q": "如果每年可以多出一个专属于你的节日，你希望它是什么？", "layer": "values", "illus": "<span style=\"font-size:48px\">🎉 ✨</span>", "options": [{"label": "A", "text": "未完成之日：重新尝试一件曾经放下的事情", "weights": [1, 0, 0, 2, 0, 0, 0, 0]}, {"label": "B", "text": "无身份之日：暂时放下所有身份和责任，做自己想做的事", "weights": [0, 0, 2, 0, 0, 0, 0, 0]}, {"label": "C", "text": "陌生之日：去体验一种与平时完全不同的生活", "weights": [0, 2, 0, 0, 0, 0, 0, 0]}, {"label": "D", "text": "重逢之日：和许久未见的人一起度过一天", "weights": [0, 0, 0, 0, 0, 0, 2, 0]}]}, {"q": "大家共同完成一个小项目，进行到一半时发现最初的方案不太合适。你通常会先做什么？", "layer": "behavior", "illus": "<span style=\"font-size:48px\">🧩 ✨</span>", "options": [{"label": "A", "text": "提出一个新方案，先尝试一小部分", "weights": [2, 1, 0, 0, 0, 0, 0, 0]}, {"label": "B", "text": "弄清楚原来的方案为什么不合适", "weights": [0, 0, 0, 0, 2, 0, 0, 0]}, {"label": "C", "text": "确认大家现在最希望实现的目标是什么", "weights": [0, 0, 0, 0, 0, 0, 1, 2]}, {"label": "D", "text": "保留原方案中有效的部分，重新安排剩下的步骤", "weights": [0, 0, 0, 1, 0, 2, 0, 0]}]}, {"q": "如果你和朋友共同经营一家魔法小店，所有工作都有人负责，你可以额外选择一项最感兴趣的任务。你会选？", "layer": "values", "illus": "<span style=\"font-size:48px\">🪄 ✨</span>", "options": [{"label": "A", "text": "每个月发明一种店里从未出现过的新商品", "weights": [0, 2, 1, 0, 0, 0, 0, 0]}, {"label": "B", "text": "制定一个计划，让小店逐渐成为理想中的样子", "weights": [0, 0, 0, 2, 0, 1, 0, 0]}, {"label": "C", "text": "记住常客们的小故事，为他们准备不同的惊喜", "weights": [0, 0, 0, 0, 0, 0, 1, 2]}, {"label": "D", "text": "研究顾客为什么会喜欢某些商品，却忽略另一些商品", "weights": [0, 0, 0, 0, 2, 0, 0, 0]}]}, {"q": "朋友和你讲了一件让他很纠结的事情。在没有人对错之分的情况下，你最自然的反应是什么？", "layer": "behavior", "illus": "<span style=\"font-size:48px\">🦉 ✨</span>", "options": [{"label": "A", "text": "想了解事情的来龙去脉，以及他为什么会这么想", "weights": [0, 0, 0, 0, 2, 0, 0, 1]}, {"label": "B", "text": "想知道他现在最真实的感受是什么", "weights": [0, 0, 0, 0, 0, 0, 0, 2]}, {"label": "C", "text": "想和他一起寻找一些还没有考虑过的解决办法", "weights": [2, 1, 0, 0, 0, 0, 0, 0]}, {"label": "D", "text": "想帮他弄清楚，在这些选择中他自己最看重什么", "weights": [0, 0, 1, 0, 0, 0, 0, 2]}]}, {"q": "当你进入一个完全陌生的环境，通常是什么让你逐渐产生熟悉感？", "layer": "behavior", "illus": "<span style=\"font-size:48px\">🏰 ✨</span>", "options": [{"label": "A", "text": "找到一些可以重复的日常习惯", "weights": [0, 0, 0, 0, 0, 2, 0, 0]}, {"label": "B", "text": "开始理解这里的人和事是如何运转的", "weights": [0, 0, 0, 0, 2, 0, 0, 0]}, {"label": "C", "text": "遇到一些能够自然相处的人", "weights": [0, 0, 0, 0, 0, 0, 2, 0]}, {"label": "D", "text": "发现几个自己真正喜欢的地方和活动", "weights": [0, 1, 2, 0, 0, 0, 0, 0]}]}, {"q": "外星人即将离开地球，想邀请你制作一个关于人类生活的时间胶囊，你最想负责收集什么？", "layer": "values", "illus": "<span style=\"font-size:48px\">🌍 ✨</span>", "options": [{"label": "A", "text": "普通人日常生活中的照片和故事", "weights": [0, 0, 0, 0, 0, 0, 2, 1]}, {"label": "B", "text": "各种奇思妙想、游戏和有趣的发明", "weights": [0, 2, 0, 0, 1, 0, 0, 0]}, {"label": "C", "text": "不同文化中关于同一个问题的不同答案", "weights": [0, 0, 0, 0, 2, 0, 0, 1]}, {"label": "D", "text": "人类从产生一个想法到真正实现它的过程", "weights": [1, 0, 0, 2, 0, 0, 0, 0]}]}, {"q": "圣诞夜，霍格沃茨有四个平时不会开放的地方，今晚你只能选择一个度过最后的两个小时。你会去哪？", "layer": "needs", "illus": "<span style=\"font-size:48px\">🎄 ✨</span>", "options": [{"label": "A", "text": "一间藏有无数未解之谜的秘密图书馆", "weights": [0, 0, 0, 0, 2, 0, 0, 0]}, {"label": "B", "text": "一座可以自由设计和创造任何物品的魔法工坊", "weights": [0, 1, 2, 0, 0, 0, 0, 0]}, {"label": "C", "text": "一个可以和朋友围坐在壁炉旁交换故事的温暖阁楼", "weights": [0, 0, 0, 0, 0, 0, 2, 0]}, {"label": "D", "text": "一座每走过一扇门就会出现不同风景的神秘塔楼", "weights": [1, 2, 0, 0, 0, 0, 0, 0]}]}, {"q": "当你有一件两周后才需要完成的事情，你通常会？", "layer": "behavior", "illus": "<span style=\"font-size:48px\">📝 ✨</span>", "options": [{"label": "A", "text": "提前拆成几个小步骤，慢慢完成", "weights": [0, 0, 0, 1, 0, 2, 0, 0]}, {"label": "B", "text": "先想清楚整体方向，等思路成熟再开始", "weights": [0, 0, 0, 0, 2, 1, 0, 0]}, {"label": "C", "text": "尽早做出一个初步版本，之后不断修改", "weights": [2, 0, 0, 1, 0, 0, 0, 0]}, {"label": "D", "text": "根据每天的状态和其他安排灵活推进", "weights": [0, 0, 2, 0, 0, 0, 0, 0]}]}, {"q": "当你和朋友对同一件事产生不同看法，你最容易对什么感兴趣？", "layer": "behavior", "illus": "<span style=\"font-size:48px\">☕ ✨</span>", "options": [{"label": "A", "text": "我们为什么会得出不同的结论", "weights": [0, 0, 0, 0, 2, 0, 0, 0]}, {"label": "B", "text": "这件事情对彼此分别意味着什么", "weights": [0, 0, 0, 0, 0, 0, 0, 2]}, {"label": "C", "text": "有没有一种方法可以同时满足双方的需求", "weights": [0, 0, 0, 0, 0, 0, 1, 2]}, {"label": "D", "text": "我们能不能保留不同看法，继续各自的选择", "weights": [0, 0, 2, 0, 0, 0, 0, 1]}]}, {"q": "当你开始学习一个新的兴趣爱好，你最容易沉浸在哪个阶段？", "layer": "values", "illus": "<span style=\"font-size:48px\">🧶 ✨</span>", "options": [{"label": "A", "text": "第一次尝试各种新鲜事物的时候", "weights": [1, 2, 0, 0, 0, 0, 0, 0]}, {"label": "B", "text": "逐渐理解其中原理的时候", "weights": [0, 0, 0, 0, 2, 0, 0, 0]}, {"label": "C", "text": "明显感受到自己进步的时候", "weights": [0, 0, 0, 2, 0, 0, 0, 0]}, {"label": "D", "text": "开始形成属于自己独特风格的时候", "weights": [0, 0, 2, 0, 0, 0, 0, 0]}]}, {"q": "当生活中同时发生了很多事情，你通常会通过什么方式重新找到自己的节奏？", "layer": "behavior", "illus": "<span style=\"font-size:48px\">❄️ ✨</span>", "options": [{"label": "A", "text": "把事情列出来，逐个整理清楚", "weights": [0, 0, 0, 0, 0, 2, 0, 0]}, {"label": "B", "text": "暂时换个环境，做一些不同的事情", "weights": [0, 2, 0, 0, 0, 0, 0, 0]}, {"label": "C", "text": "和熟悉的人聊聊最近发生的事情", "weights": [0, 0, 0, 0, 0, 0, 2, 0]}, {"label": "D", "text": "留出一段独处时间，重新确认自己的优先级", "weights": [0, 0, 2, 0, 0, 0, 0, 0]}]}];
  let QUESTIONS = BASE_QUESTIONS;
 
     // 四大学院配置与基准向量 [Drive, Cunning, Insight, Loyalty]（搭配Q版萌宠手绘徽章）
@@ -589,86 +596,27 @@
     ];
 
     // ==================== 2. 哈利波特原创冬日魔法八音盒合成器 ====================
-    let audioCtx = null;
-    let isMusicPlaying = false;
-    let musicLoopTimer = null;
-
-    // Hedwig's Theme 经典八音盒音符序列 [频率Hz, 时长秒]
-    const HEDWIG_NOTES = [[523.25,.4],[659.25,.4],[880,.6],[783.99,.4],[587.33,.4],[698.46,.6],[659.25,.4],[523.25,.8],[0,.3],[440,.4],[523.25,.4],[698.46,.6],[659.25,.4],[587.33,.4],[493.88,.6],[523.25,.9],[0,.4]];
-
-    function playCelestaNote(freq, startTime, duration) {
-      if (!audioCtx || freq <= 0) return;
-
-      const osc1 = audioCtx.createOscillator();
-      const osc2 = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-
-      // 主音正弦波 + 八度泛音三角波模拟钢片琴/八音盒
-      osc1.type = 'sine';
-      osc1.frequency.setValueAtTime(freq, startTime);
-
-      osc2.type = 'triangle';
-      osc2.frequency.setValueAtTime(freq * 2, startTime);
-
-      const overtoneGain = audioCtx.createGain();
-      overtoneGain.gain.setValueAtTime(0.14, startTime);
-
-      gain.gain.setValueAtTime(0.0001, startTime);
-      gain.gain.exponentialRampToValueAtTime(0.16, startTime + 0.025);
-      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration + 0.45);
-
-      osc1.connect(gain);
-      osc2.connect(overtoneGain);
-      overtoneGain.connect(gain);
-      gain.connect(audioCtx.destination);
-
-      osc1.start(startTime);
-      osc2.start(startTime);
-      osc1.stop(startTime + duration + 0.5);
-      osc2.stop(startTime + duration + 0.5);
-    }
-
-    function scheduleHedwigLoop() {
-      if (!isMusicPlaying || !audioCtx) return;
-      let cursor = audioCtx.currentTime + 0.05;
-      let totalDuration = 0;
-
-      HEDWIG_NOTES.forEach(([freq, dur]) => {
-        playCelestaNote(freq, cursor, dur);
-        cursor += dur;
-        totalDuration += dur;
-      });
-
-      musicLoopTimer = setTimeout(() => {
-        if (isMusicPlaying) scheduleHedwigLoop();
-      }, totalDuration * 1000);
-    }
-
-    function startMagicMusic() {
-      try {
-        if (!audioCtx) {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          audioCtx = new AudioContextClass();
-        }
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume();
-        }
-        if (!isMusicPlaying) {
-          isMusicPlaying = true;
-          updateMusicButtonUI();
-          scheduleHedwigLoop();
-        }
-      } catch (e) {
-        // 浏览器限制时静默忽略
+    let audioCtx=null, isMusicPlaying=false, musicLoopTimer=null, master=null;
+    let activeNotes=new Set(), generation=0;
+    const melody=[[72,1],[76,1],[79,2],[81,1],[79,1],[76,2],[74,1],[77,1],[81,2],[79,1],[76,1],[72,2],[69,1],[72,1],[76,2],[74,1],[71,1],[67,2],[72,3],[0,1]];
+    function scheduleMusic(token){
+      if(!isMusicPlaying || token!==generation)return;
+      let t=audioCtx.currentTime+.04;
+      for(const [note,beats] of melody){
+        if(note){const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=440*2**((note-69)/12);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.11,t+.035);g.gain.exponentialRampToValueAtTime(.0001,t+beats*.46+.35);o.connect(g);g.connect(master);activeNotes.add(o);o.onended=()=>{activeNotes.delete(o);o.disconnect();g.disconnect();};o.start(t);o.stop(t+beats*.46+.4);}
+        t+=beats*.46;
       }
+      musicLoopTimer=setTimeout(()=>scheduleMusic(token),Math.max(0,(t-audioCtx.currentTime)*1000));
     }
-
-    function stopMagicMusic() {
-      isMusicPlaying = false;
-      clearTimeout(musicLoopTimer);
-      updateMusicButtonUI();
+    function startMagicMusic(){
+      if(isMusicPlaying)return;
+      try{if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();master=audioCtx.createGain();master.connect(audioCtx.destination);}
+      isMusicPlaying=true;const token=++generation;master.gain.setValueAtTime(.32,audioCtx.currentTime);updateMusicButtonUI();audioCtx.resume().then(()=>{if(isMusicPlaying&&token===generation)scheduleMusic(token);}).catch(()=>{if(token===generation)stopMagicMusic();});}catch(e){stopMagicMusic();}
     }
-
+    function stopMagicMusic(){
+      isMusicPlaying=false;++generation;clearTimeout(musicLoopTimer);if(master)master.gain.setValueAtTime(0,audioCtx.currentTime);for(const o of activeNotes){try{o.stop();}catch(e){}}activeNotes.clear();updateMusicButtonUI();
+    }
+    window.addEventListener('pagehide',stopMagicMusic);
     function toggleMagicMusic() {
       if (isMusicPlaying) {
         stopMagicMusic();
@@ -692,41 +640,18 @@
 
     window.onload = function () {
       initSnowCanvas();
-      renderBadgePicker();
       const currentUrl = window.location.href;
       document.getElementById('qr-url-input').value = currentUrl;
       renderQrCode('modal-qrcode', currentUrl, 180);
     };
 
-    function renderBadgePicker() {
-      const container = document.getElementById('badge-picker');
-      container.innerHTML = YZGL_BADGES.map(badge => `
-        <button
-          type="button"
-          onclick="selectBadge('${badge}')"
-          class="h-9 rounded-xl flex items-center justify-center text-lg transition ${
-            badge === selectedBadge
-              ? 'bg-amber-400/50 border-2 border-amber-700 scale-105 shadow-sm'
-              : 'bg-white/70 border border-stone-300 hover:bg-white'
-          }"
-        >
-          ${badge}
-        </button>
-      `).join('');
-    }
-
-    function selectBadge(badge) {
-      selectedBadge = badge;
-      renderBadgePicker();
-    }
-
     // ==================== 4. 答题流程控制 ====================
     function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
     function startQuiz() {
-      // 用户首次点击开始测试时自动触发魔法配乐
-      if (!isMusicPlaying) {
-        startMagicMusic();
-      }
+      const nameInput = document.getElementById("player-name-input");
+      if (!nameInput.value.trim()) { nameInput.focus(); nameInput.reportValidity(); return; }
+      archiveText = "";
+      document.getElementById("archive-email").value = "";
       QUESTIONS = shuffle(BASE_QUESTIONS).map(q=>({...q,options:shuffle(q.options).map((a,i)=>({...a,label:'ABCD'[i]}))}));
       currentStep = 0;
       userAnswers = new Array(QUESTIONS.length).fill(null);
@@ -821,10 +746,24 @@
     const PROFILES=[[65,60,58,55,48,45,55,53],[57,52,65,65,58,60,48,48],[45,65,58,52,65,55,48,52],[52,48,48,50,53,57,65,65]];
     function calculateAndShowResult(){
       if(userAnswers.some(x=>x===null))return;
-      const vec=DIM_NAMES.map((_,d)=>{let sum=0,mu=0,variance=0;QUESTIONS.forEach((q,i)=>{let w=q.options.map(a=>a.weights[d]);let m=w.reduce((a,b)=>a+b,0)/4;mu+=m;variance+=w.reduce((a,b)=>a+(b-m)**2,0)/4;sum+=w[userAnswers[i]];});return 50+10*(sum-mu)/Math.sqrt(variance);});
+      const vec=DIM_NAMES.map((_,d)=>{let combined=0,total=0;for(const [layer,weight] of [['behavior',.5],['values',.3],['needs',.2]]){let sum=0,mu=0,variance=0,count=0;QUESTIONS.forEach((q,i)=>{if(q.layer!==layer)return;let w=q.options.map(a=>a.weights[d]),m=w.reduce((a,b)=>a+b,0)/4,v=w.reduce((a,b)=>a+(b-m)**2,0)/4;if(v>0)count++;mu+=m;variance+=v;sum+=w[userAnswers[i]];});if(count>=2&&variance>0){combined+=weight*(sum-mu)/Math.sqrt(variance);total+=weight;}}return total?50+10*combined/total:50;});
       const ranked=HOUSES.map((house,i)=>({house,d:Math.sqrt(PROFILES[i].reduce((a,b,j)=>a+(b-vec[j])**2,0))})).sort((a,b)=>a.d-b.d);
       renderResultCard(ranked[0].house,Math.max(0,Math.round(100-ranked[0].d/Math.sqrt(8))),vec);
       document.getElementById('res-house-title').textContent='副学院 · '+ranked[1].house.cn;
+      archiveText = [
+        '霍格沃茨圣诞分院 · 个人魔法档案',
+        '名字：'+document.getElementById('player-name-input').value.trim(),
+        '完成时间：'+new Date().toLocaleString(),
+        '主学院：'+ranked[0].house.cn, '副学院：'+ranked[1].house.cn,
+        '性格解析：'+ranked[0].house.desc,
+        '', '八维人格指数（50 为随机答题基准，非人群百分位）',
+        ...DIM_NAMES.map((n,i)=>n+'：'+vec[i].toFixed(1)),
+        '', '完整答题记录（按实际答题顺序）',
+        ...QUESTIONS.map((q,i)=>`${i+1}. ${q.q}\n我的答案：${q.options[userAnswers[i]].text}`),
+        '', '仅供聚会娱乐，非经科学验证的人格量表。'
+      ].join('\n');
+      document.getElementById('archive-preview').textContent=archiveText;
+      document.getElementById('archive-status').textContent='';
       switchScreen('screen-result');
     }
     function renderResultCard(house, affinity, userVec) {
@@ -834,7 +773,7 @@
       const card = document.getElementById('capture-card');
       card.setAttribute('style', house.cardStyle);
 
-      document.getElementById('res-avatar').textContent = selectedBadge;
+      document.getElementById('res-avatar').textContent = '✉️';
       document.getElementById('res-player-name').textContent = playerName;
       document.getElementById('res-affinity').textContent = affinity;
 
@@ -903,6 +842,25 @@
         <polygon points="${dataPoints}" fill="rgba(217, 119, 6, 0.32)" stroke="#b45309" stroke-width="2" />
         ${dotsHtml}
       `;
+    }
+
+    function downloadArchive(){
+      if(!archiveText)return;
+      const url=URL.createObjectURL(new Blob(["\uFEFF",archiveText],{type:'text/plain;charset=utf-8'}));
+      const a=document.createElement('a'); a.href=url; a.download='Hogwarts_Magic_Archive.txt'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }
+    async function copyArchive(){
+      try{await navigator.clipboard.writeText(archiveText); document.getElementById('archive-status').textContent='已复制完整档案。';}
+      catch(e){document.getElementById('archive-status').textContent='无法自动复制，请下载档案或从预览中手动复制。';}
+    }
+    function openArchiveEmail(event){
+      event.preventDefault();
+      const email=document.getElementById('archive-email').value.trim();
+      // Long Chinese mailto bodies can exceed client URL limits. Use a complete local attachment instead.
+      downloadArchive();
+      const body='这是我的霍格沃茨圣诞分院档案。请附上刚下载的 Hogwarts_Magic_Archive.txt（包含完整答案与结果），再发送。';
+      document.getElementById('archive-status').textContent='已请求下载完整档案，并打开邮件草稿。请手动添加 TXT 附件后发送；若未打开邮箱，可自行新建邮件。';
+      window.location.href='mailto:'+encodeURIComponent(email)+'?subject='+encodeURIComponent('我的霍格沃茨圣诞分院档案')+'&body='+encodeURIComponent(body);
     }
 
     function resetQuiz() {
